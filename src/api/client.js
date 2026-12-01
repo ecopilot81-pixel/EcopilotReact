@@ -106,6 +106,10 @@ export function apiAssetUrl(path) {
     return path;
   }
 
+  if (path.startsWith("/")) {
+    return new URL(path, `${API_ROOT_URL}/`).toString();
+  }
+
   const storagePath = path.startsWith("storage/")
     ? path
     : `storage/${path.replace(/^\/+/, "")}`;
