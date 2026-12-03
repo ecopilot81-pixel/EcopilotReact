@@ -155,12 +155,12 @@ export default function Perfil({ auth }) {
           {/* Permite crear o editar únicamente los datos del perfil de la sesión. */}
           <section className="visual-panel profile-form-panel" aria-labelledby="profile-form-title">
             <h2 id="profile-form-title">
-              {perfil.profile ? "Editar mi perfil" : "Completar mi perfil"}
+              {perfil.profile ? "Editar perfil" : "Completar mi perfil"}
             </h2>
             <form className="profile-form" onSubmit={guardarPerfil}>
               {/* Este nombre se guarda junto con el perfil al enviar el formulario. */}
               <label>
-                Nombre del perfil
+                Nombre
                 <input
                   name="nombre"
                   value={form.nombre}

@@ -557,6 +557,64 @@ h6 {
   pointer-events: none;
 }
 
+.floating-chatbot--profile .floating-chatbot__welcome {
+  max-width: min(225px, calc(100vw - 2rem));
+  gap: 0.45rem;
+  padding: 0.35rem 0.4rem 0.35rem 0.65rem;
+}
+
+.floating-chatbot--profile .floating-chatbot__welcome img {
+  width: 50px;
+  height: 50px;
+}
+
+.floating-chatbot--profile .floating-chatbot__welcome span {
+  font-size: 0.76rem;
+}
+
+.floating-chatbot--profile .floating-chatbot__panel {
+  width: min(290px, calc(100vw - 2rem));
+}
+
+.floating-chatbot--profile .floating-chatbot__header {
+  padding: 0.7rem 0.8rem;
+}
+
+.floating-chatbot--profile .floating-chatbot__messages {
+  min-height: 90px;
+  max-height: 180px;
+  padding: 0.7rem;
+}
+
+.floating-chatbot--profile .floating-chatbot__message {
+  padding: 0.6rem 0.7rem;
+  font-size: 0.82rem;
+}
+
+.floating-chatbot--profile .floating-chatbot__suggestions {
+  gap: 0.3rem;
+  padding: 0 0.6rem 0.6rem;
+}
+
+.floating-chatbot--profile .floating-chatbot__suggestions button {
+  padding: 0.35rem 0.5rem;
+  font-size: 0.68rem;
+}
+
+.floating-chatbot--profile .floating-chatbot__composer {
+  gap: 0.4rem;
+  padding: 0.6rem;
+}
+
+.floating-chatbot--profile .floating-chatbot__composer input {
+  padding: 0.55rem 0.65rem;
+  font-size: 0.82rem;
+}
+
+.floating-chatbot--profile .floating-chatbot__composer button {
+  width: 2.2rem;
+}
+
 .floating-chatbot__welcome {
   display: flex;
   max-width: min(310px, calc(100vw - 2rem));
@@ -673,18 +731,86 @@ h6 {
 
 .floating-chatbot__messages {
   min-height: 130px;
+  max-height: 280px;
+  overflow-y: auto;
   padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
 }
 
 .floating-chatbot__message {
-  max-width: 90%;
+  max-width: 88%;
   margin: 0;
   padding: 0.75rem 0.9rem;
-  border-radius: 14px 14px 14px 4px;
   background: #1d2b22;
   color: #eaf5ed;
   font-size: 0.9rem;
   line-height: 1.45;
+}
+
+.floating-chatbot__message p {
+  margin: 0;
+}
+
+.floating-chatbot__action {
+  margin-top: 0.55rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #8fe0a5;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.floating-chatbot__action:hover {
+  color: #c1f3cd;
+  text-decoration: underline;
+}
+
+.floating-chatbot__action:focus-visible {
+  border-radius: 3px;
+  outline: 2px solid #72d58f;
+  outline-offset: 3px;
+}
+
+.floating-chatbot__message--titi {
+  align-self: flex-start;
+  border-radius: 14px 14px 14px 4px;
+}
+
+.floating-chatbot__message--user {
+  align-self: flex-end;
+  border-radius: 14px 14px 4px 14px;
+  background: #45b96b;
+  color: #07100a;
+}
+
+.floating-chatbot__suggestions {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: nowrap;
+  overflow: hidden;
+  padding: 0 0.75rem 0.75rem;
+}
+
+.floating-chatbot__suggestions button {
+  flex: 0 0 auto;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid rgba(114, 213, 143, 0.42);
+  border-radius: 999px;
+  background: transparent;
+  color: #bfe8ca;
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.floating-chatbot__suggestions button:hover {
+  background: rgba(114, 213, 143, 0.12);
 }
 
 .floating-chatbot__composer {
