@@ -1,137 +1,94 @@
-import axios from "axios";
-import { API_BASE_URL } from "./client";
-import {
-  clearAccessToken,
-  getAccessToken,
-  setAccessToken,
-} from "./accessToken";
+  import api, { clearApiToken, getApiToken, setApiToken } from "./api";
 
-const api = axios.create({
-  baseURL: API_BASE_URL || "/v1",
-  headers: { Accept: "application/json" },
-});
-
-// Envía el token Bearer de Sanctum en las solicitudes autenticadas.
-api.interceptors.request.use((config) => {
-  const token = getAccessToken();
-  if (token) {
-    config.headers.set("Authorization", `Bearer ${token}`);
+  // Sesión y autenticación
+  export async function signIn(credentials) {
+    const { data } = await api.post("/login", credentials);
+    if (!data?.token || !data?.user) {
+      throw new Error("El servidor no devolvió un token de acceso válido.");
+    }
+    setApiToken(data.token);
+    return data.user;
   }
-  return config;
-});
+  
+  export async function signOut() {
+    if (!getApiToken()) return;
+    try {
+      await api.post("/logout");
+    } finally {
+      clearApiToken();
+    }
+  }
 
-// Si Laravel responde 401, no hay un token válido.
-export async function getCurrentUser({ signal } = {}) {
-  try {
-    const { data } = await api.get("/me", { signal });
+  export async function getCurrentUser() {
+    try {
+      const { data } = await api.get("/me");
+      return data;
+    } catch (error) {
+      if (error.response?.status === 401) {
+        clearApiToken();
+        return null;
+      }
+      throw error;
+    }
+  }
+
+  // Perfil del usuario
+  export async function getMyProfile() {
+    const { data } = await api.get("/my-profile");
     return data;
-  } catch (error) {
-    if (axios.isCancel(error)) {
-      throw new DOMException(error.message, "AbortError");
-    }
-
-    if (error.response?.status === 401) {
-      clearAccessToken();
-      return null;
-    }
-
-    throw error;
   }
-}
 
-// Obtiene los datos privados del perfil de la sesión actual.
-export async function getMyProfile({ signal } = {}) {
-  try {
-    const { data } = await api.get("/my-profile", { signal });
+  export async function saveMyProfile(profileData) {
+    profileData.append("_method", "PUT");
+    const { data } = await api.post("/my-profile", profileData);
     return data;
-  } catch (error) {
-    // Permite que la vista distinga una cancelación de un fallo de la API.
-    if (axios.isCancel(error)) {
-      throw new DOMException(error.message, "AbortError");
+  }
+
+  // Noticias
+  export async function getNewsCategories() {
+    const { data } = await api.get("/categorias-globales");
+    return data;
+  }
+
+  export async function getNews() {
+    const { data } = await api.get("/consultas/noticias");
+    return data;
+  }
+
+  export async function saveNews(newsData, id) {
+    if (id) {
+      newsData.append("_method", "PUT");
+      const { data } = await api.post(`/noticias/${id}`, newsData);
+      return data;
     }
 
-    throw error;
+    const { data } = await api.post("/noticias", newsData);
+    return data;
   }
-}
 
-// Envía los datos personales y la foto nueva con el token Bearer.
-export async function saveMyProfile(profileData) {
-  profileData.append("_method", "PUT");
-  const { data } = await api.post("/my-profile", profileData);
-  return data;
-}
+  export async function deleteNews(id) {
+    const { data } = await api.delete(`/noticias/${id}`);
+    return data;
+  }
 
-// Comprueba que la respuesta contenga inventario y recompensas.
-export async function getMyCollection({ signal } = {}) {
-  let data;
-  try {
-    ({ data } = await api.get("/my-collection", { signal }));
-  } catch (error) {
-    // Permite que la vista ignore la petición si se desmontó.
-    if (axios.isCancel(error)) {
-      throw new DOMException(error.message, "AbortError");
+  // Colección e historial de chat
+  export async function getMyCollection() {
+    const { data } = await api.get("/my-collection");
+    if (!Array.isArray(data?.inventory) || !Array.isArray(data?.rewards)) {
+      throw new Error("La respuesta del servidor no tiene el formato esperado para tu colección.");
     }
-
-    throw error;
+    return data;
   }
 
-  if (!Array.isArray(data?.inventory) || !Array.isArray(data?.rewards)) {
-    throw new Error("La respuesta del servidor no tiene el formato esperado para tu colección.");
-  }
-
-  return data;
-}
-
-// Obtiene y valida la lista de mensajes guardados.
-export async function getMyChatHistory({ signal } = {}) {
-  let data;
-  try {
-    ({ data } = await api.get("/my-chat-history", { signal }));
-  } catch (error) {
-    // Permite que la vista ignore la petición si se desmontó.
-    if (axios.isCancel(error)) {
-      throw new DOMException(error.message, "AbortError");
+  export async function getMyChatHistory() {
+    const { data } = await api.get("/my-chat-history");
+    if (!Array.isArray(data)) {
+      throw new Error("La respuesta del servidor no tiene el formato esperado para el historial.");
     }
-
-    throw error;
+    return data;
   }
 
-  if (!Array.isArray(data)) {
-    throw new Error("La respuesta del servidor no tiene el formato esperado para el historial.");
-  }
-
-  return data;
-}
-
-// Envía el mensaje autenticado con el token Bearer.
-export async function sendChatMessage(question) {
-  const { data } = await api.post(
-    "/my-chat-history",
-    { pregunta_usuario: question },
-  );
-  return data;
-}
-
-// Inicia sesión, guarda el token de Sanctum y devuelve el usuario autenticado.
-export async function signIn(credentials) {
-  const { data } = await api.post("/login", credentials);
-  if (typeof data?.token !== "string" || !data.token || !data.user) {
-    throw new Error("El servidor no devolvió un token de acceso válido.");
-  }
-
-  setAccessToken(data.token);
-  return data.user;
-}
-
-// Revoca el token actual en Laravel y lo elimina del navegador.
-export async function signOut() {
-  if (!getAccessToken()) {
-    return;
-  }
-
-  try {
-    await api.post("/logout");
-  } finally {
-    clearAccessToken();
-  }
+  export async function sendChatMessage(question) {
+    const { data } = await api.post("/my-chat-history", { pregunta_usuario: question });
+    return data;
 }
