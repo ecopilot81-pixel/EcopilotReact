@@ -50,9 +50,9 @@ h6 {
   letter-spacing: -0.035em;
 }
 
-/* Layout y sidebar */
+/* Layout */
 /* El layout ocupa la ventana y comparte el mismo fondo entre sus páginas. */
-.main-layout {
+.app {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -60,20 +60,14 @@ h6 {
   color: var(--color-text);
 }
 
-/* El contenido principal ocupa el espacio disponible debajo del encabezado. */
-.main-layout__body {
-  flex: 1;
-  min-height: 0;
-}
-
 /* Hace que cada página ocupe el espacio restante y evita desbordes horizontales. */
-.main-layout__content {
+.contenido {
   flex: 1;
   min-width: 0;
   padding: 1.5rem;
 }
 
-.main-layout__content:has(.home) {
+.contenido:has(.home) {
   padding: 1rem clamp(1rem, 2vw, 2rem);
 }
 
