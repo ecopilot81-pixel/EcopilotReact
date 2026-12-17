@@ -1,37 +1,38 @@
 import { useEffect, useState } from "react";
-import imageOne from "../assets/img 1.jpg";
-import imageTwo from "../assets/img 2.jpg";
-import imageThree from "../assets/img 3.jpg";
-import imageFour from "../assets/img 4.jpg";
-import imageFive from "../assets/img 5.jpg";
+import { Link } from "react-router-dom";
+import recyclingImage from "../assets/img 1.jpg";
+import bottlesImage from "../assets/img 2.jpg";
+import seedlingImage from "../assets/img 3.jpg";
+import plantingImage from "../assets/img 4.jpg";
+import communityImage from "../assets/img 5.jpg";
 import "../styles/carousel.css";
 
 // El componente de carrusel reúne las imágenes del proyecto y sus mensajes.
 const slides = [
   {
-    image: imageOne,
+    image: recyclingImage,
     title: "Recicla con intención",
-    text: "Encuentra puntos de recolección y hábitos sostenibles en tu comunidad.",
+    text: "Separar y recuperar materiales ayuda a reducir los residuos.",
   },
   {
-    image: imageTwo,
-    title: "Apoya emprendimientos verdes",
-    text: "Descubre negocios locales que impulsan soluciones ambientales reales.",
+    image: bottlesImage,
+    title: "Dale una segunda vida a los materiales",
+    text: "Cada botella que se recupera evita que se convierta en un residuo más.",
   },
   {
-    image: imageThree,
-    title: "Haz manualidades con propósito",
-    text: "Transforma residuos en ideas creativas y útiles para el hogar.",
+    image: seedlingImage,
+    title: "Siembra un futuro más verde",
+    text: "Cuidar una planta hoy contribuye a un entorno más saludable mañana.",
   },
   {
-    image: imageFour,
-    title: "Tu planeta, tu misión",
-    text: "Cada acción suma. Aprende, comparte y contribuye al cambio.",
+    image: plantingImage,
+    title: "El cambio empieza en comunidad",
+    text: "Cuando colaboramos, podemos restaurar y cuidar nuestro entorno.",
   },
   {
-    image: imageFive,
+    image: communityImage,
     title: "Pequeñas acciones, gran impacto",
-    text: "Súmate a una comunidad que transforma sus hábitos para cuidar el planeta.",
+    text: "Sembrar y cuidar la naturaleza es una tarea de todas las personas.",
   },
 ];
 
@@ -57,43 +58,60 @@ const Carousel = () => {
   return (
     <section className="hero" aria-label="Descubre Eco-Pilot">
       <div className="hero-slider">
-        <button
-          type="button"
-          className="slider-arrow slider-arrow--previous"
-          onClick={() => showSlide(-1)}
-          aria-label="Mostrar imagen anterior"
-        >
-          &#8249;
-        </button>
-        {slides.map((slide, index) => (
-          <div
-            key={slide.title}
-            className={`hero-slide ${index === currentSlide ? "active" : ""}`}
-            aria-hidden={index !== currentSlide}
-          >
-            
-            {/* El img usa el asset importado para que Vite resuelva la ruta en producción. */}
-            <img className="hero-image" src={slide.image} alt="" />
-            <div className="hero-overlay" />
-            <div className="hero-content">
-              <span className="eyebrow">Eco-Pilot</span>
-              <h1>{slide.title}</h1>
-              <p>{slide.text}</p>
+        <div className="hero-stage">
+          {slides.map((slide, index) => (
+            <div
+              key={slide.title}
+              className={`hero-slide ${index === currentSlide ? "active" : ""}`}
+              aria-hidden={index !== currentSlide}
+            >
+              <img className="hero-image" src={slide.image} alt="" />
+              <div className="hero-overlay" />
+              <div className="hero-content">
+                <span className="eyebrow">Eco-Pilot</span>
+                <h1>{slide.title}</h1>
+                <p>{slide.text}</p>
+                <Link className="hero-cta" to="/nosotros">Conoce Eco-Pilot</Link>
+              </div>
             </div>
-          </div>
-        ))}
-        
-        <button
-          type="button"
-          className="slider-arrow slider-arrow--next"
-          onClick={() => showSlide(1)}
-          aria-label="Mostrar imagen siguiente"
-        >
-          &#8250;
-        </button>
+          ))}
+          <button
+            type="button"
+            className="slider-arrow slider-arrow--previous"
+            onClick={() => showSlide(-1)}
+            aria-label="Mostrar imagen anterior"
+          >
+            &#8249;
+          </button>
+          <button
+            type="button"
+            className="slider-arrow slider-arrow--next"
+            onClick={() => showSlide(1)}
+            aria-label="Mostrar imagen siguiente"
+          >
+            &#8250;
+          </button>
+        </div>
+        {/* Ofrece las siguientes tres diapositivas como accesos rápidos. */}
+        <div className="hero-thumbnails" role="group" aria-label="Próximas diapositivas">
+          {[1, 2, 3].map((offset) => {
+            const slideIndex = (currentSlide + offset) % slides.length;
+            const slide = slides[slideIndex];
+            return (
+              <button
+                key={slide.title}
+                type="button"
+                className="hero-thumbnail"
+                onClick={() => setCurrentSlide(slideIndex)}
+                aria-label={`Mostrar diapositiva: ${slide.title}`}
+              >
+                <img src={slide.image} alt="" />
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-      {/* Los controles permiten seleccionar manualmente cada imagen del carrusel. */}
       <div className="slider-dots" role="group" aria-label="Diapositivas del carrusel">
         {slides.map((slide, index) => (
           <button

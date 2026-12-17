@@ -1,22 +1,25 @@
-/* El carrusel ocupa el ancho disponible y se convierte en el foco visual de Home. */
 .hero {
   width: 100%;
   padding: 0;
 }
 
-/* La altura amplia y fluida aprovecha mejor el espacio de la pantalla. */
 .hero-slider {
   position: relative;
   width: 100%;
-  height: clamp(560px, calc(100svh - 150px), 820px);
-  min-height: 68vh;
-  margin: 0;
-  border-radius: 28px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.hero-stage {
+  position: relative;
+  height: clamp(420px, 62svh, 680px);
+  min-height: 60vh;
   overflow: hidden;
+  border-radius: 28px;
+  background: var(--color-background);
   box-shadow: 0 22px 50px rgba(4, 18, 12, 0.3);
 }
 
-/* Las diapositivas se apilan y se ocultan hasta que se seleccionan. */
 .hero-slide {
   position: absolute;
   inset: 0;
@@ -25,7 +28,11 @@
   transition: opacity 0.8s ease, visibility 0.8s ease;
 }
 
-/* La fotografía ocupa cada diapositiva sin depender de rutas CSS construidas en runtime. */
+.hero-slide.active {
+  opacity: 1;
+  visibility: visible;
+}
+
 .hero-image {
   position: absolute;
   inset: 0;
@@ -35,77 +42,93 @@
   object-position: center;
 }
 
-/* La diapositiva activa aparece con una transición suave. */
-.hero-slide.active {
-  opacity: 1;
-  visibility: visible;
-}
-
-/* La capa oscura asegura contraste para el texto sobre cualquier fotografía. */
 .hero-overlay {
+  /* El degradado mantiene legible el texto sobre cada fotografía. */
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: linear-gradient(
-    90deg,
-    rgba(8, 17, 13, 0.74) 0%,
-    rgba(15, 27, 21, 0.46) 42%,
-    rgba(15, 27, 21, 0.08) 100%
-  );
+  background:
+    linear-gradient(90deg, rgba(12, 20, 16, 0.82), rgba(12, 20, 16, 0.1) 82%),
+    linear-gradient(0deg, rgba(12, 20, 16, 0.38), transparent 55%);
 }
 
-/* El contenido del carrusel se alinea sobre la imagen seleccionada. */
 .hero-content {
+  /* Reserva espacio para que la fila de miniaturas no cubra el contenido. */
   position: relative;
   z-index: 2;
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
+  width: min(100%, 760px);
   height: 100%;
-  max-width: 680px;
-  padding: clamp(2rem, 6vw, 5rem);
-  color: #eaf5ed;
+  box-sizing: border-box;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 2.5rem clamp(2rem, 7vw, 5rem) 9rem;
+  color: var(--color-text);
 }
 
-/* La etiqueta identifica la marca sobre el fondo fotográfico. */
 .eyebrow {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
   margin-bottom: 1rem;
   padding: 0.4rem 0.85rem;
+  border: 1px solid rgba(234, 245, 237, 0.3);
   border-radius: 999px;
-  background: rgba(234, 245, 237, 0.12);
-  border: 1px solid rgba(234, 245, 237, 0.25);
+  background: rgba(12, 20, 16, 0.3);
+  color: #eaf5ed;
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
-/* El título de la diapositiva tiene escala adaptable y alta jerarquía. */
 .hero-content h1 {
+  max-width: 15ch;
   margin: 0 0 1rem;
   font-size: clamp(2.5rem, 5vw, 4.5rem);
-  line-height: 0.96;
-  letter-spacing: -0.06em;
+  line-height: 0.98;
+  letter-spacing: -0.055em;
   font-weight: 800;
 }
 
-/* La descripción conserva contraste y longitud cómoda de lectura. */
 .hero-content p {
-  margin: 0;
   max-width: 46ch;
-  font-size: 1.08rem;
+  margin: 0;
+  color: rgba(242, 245, 241, 0.92);
+  font-size: clamp(1rem, 1.4vw, 1.15rem);
   line-height: 1.7;
-  color: rgba(234, 245, 237, 0.9);
+}
+
+.hero-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1.35rem;
+  padding: 0.75rem 1.25rem;
+  border: 1px solid var(--color-green);
+  border-radius: 8px;
+  background: var(--color-green-dark);
+  color: #f2f5f1;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.hero-cta:hover {
+  transform: translateY(-2px);
+  background: var(--color-green);
+  color: var(--color-background);
+}
+
+.hero-cta:focus-visible {
+  outline: 3px solid #72d58f;
+  outline-offset: 4px;
 }
 
 .slider-arrow {
-  /* Flechas visibles para cambiar de imagen sin depender del avance automático. */
   position: absolute;
-  z-index: 2;
+  z-index: 3;
   top: 50%;
   display: grid;
   width: 46px;
@@ -114,7 +137,7 @@
   transform: translateY(-50%);
   border: 1px solid rgba(234, 245, 237, 0.45);
   border-radius: 50%;
-  background: rgba(7, 18, 11, 0.72);
+  background: rgba(12, 20, 16, 0.72);
   color: #eaf5ed;
   font-size: 2rem;
   line-height: 1;
@@ -123,21 +146,54 @@
 }
 
 .slider-arrow:hover {
-  background: #3b8155;
-  border-color: #a5d6b1;
+  border-color: var(--color-green);
+  background: var(--color-green-dark);
 }
 
-/* La flecha anterior se fija al borde izquierdo de la diapositiva. */
 .slider-arrow--previous {
   left: 1.25rem;
 }
 
-/* La flecha siguiente se fija al borde derecho de la diapositiva. */
 .slider-arrow--next {
   right: 1.25rem;
 }
 
-/* Los indicadores permiten seleccionar la diapositiva activa. */
+.hero-thumbnails {
+  /* Superpone las miniaturas al borde inferior de la imagen principal. */
+  position: relative;
+  z-index: 4;
+  display: grid;
+  width: min(calc(100% - 2rem), 680px);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.65rem, 1.8vw, 1.25rem);
+  margin: -70px auto 0;
+}
+
+.hero-thumbnail {
+  height: clamp(100px, 14vw, 150px);
+  overflow: hidden;
+  padding: 0;
+  border: 4px solid var(--color-background);
+  border-radius: 12px;
+  background: var(--color-surface);
+  box-shadow: 0 12px 28px rgba(4, 18, 12, 0.28);
+  cursor: pointer;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.hero-thumbnail:hover,
+.hero-thumbnail:focus-visible {
+  transform: translateY(-4px);
+  border-color: var(--color-green);
+}
+
+.hero-thumbnail img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .slider-dots {
   display: flex;
   justify-content: center;
@@ -146,7 +202,6 @@
   padding-bottom: 0.5rem;
 }
 
-/* Cada indicador mantiene un objetivo de interacción visible. */
 .dot {
   width: 11px;
   height: 11px;
@@ -157,36 +212,46 @@
   transition: all 0.2s ease;
 }
 
-/* El indicador seleccionado se ilumina con el verde principal. */
 .dot.active {
-  background: #a5d6b1;
   transform: scale(1.3);
+  background: var(--color-green);
 }
 
-/* El foco de teclado queda visible en todos los controles del carrusel. */
 .dot:focus-visible,
 .slider-arrow:focus-visible {
   outline: 3px solid #72d58f;
   outline-offset: 4px;
 }
 
-/* Respeta la preferencia del usuario por movimiento reducido. */
-@media (prefers-reduced-motion: reduce) {
-  .hero-slide,
-  .dot {
-    transition: none;
-  }
-}
-
 @media (max-width: 760px) {
-  .hero-slider {
-    height: min(72svh, 680px);
-    min-height: 460px;
+  .hero-stage {
+    height: min(68svh, 560px);
+    min-height: 420px;
     border-radius: 20px;
   }
 
   .hero-content {
-    padding: 2rem 3.5rem 2rem 1.5rem;
+    padding: 1.5rem 3.5rem 8rem 1.5rem;
+  }
+
+  .hero-content h1 {
+    font-size: clamp(2rem, 7vw, 2.8rem);
+  }
+
+  .hero-content p {
+    font-size: 0.98rem;
+  }
+
+  .hero-thumbnails {
+    width: calc(100% - 1rem);
+    gap: 0.5rem;
+    margin-top: -52px;
+  }
+
+  .hero-thumbnail {
+    height: clamp(86px, 24vw, 120px);
+    border-width: 3px;
+    border-radius: 9px;
   }
 
   .slider-arrow {
@@ -200,5 +265,14 @@
 
   .slider-arrow--next {
     right: 0.65rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-slide,
+  .hero-cta,
+  .hero-thumbnail,
+  .dot {
+    transition: none;
   }
 }
