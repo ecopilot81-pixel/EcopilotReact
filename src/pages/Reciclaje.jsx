@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getApiData } from "../api/client";
+import api from "../api/api";
 
 export default function Reciclaje({ embedded = false }) {
   const [materiales, setMateriales] = useState([]);
@@ -7,14 +7,10 @@ export default function Reciclaje({ embedded = false }) {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    const controller = new AbortController();
-
     async function cargarMateriales() {
       try {
-        // GET del catálogo de materiales.
-        const datos = await getApiData("tipos-materiales", {
-          signal: controller.signal,
-        });
+        // GET directo del catálogo de materiales.
+        const { data: datos } = await api.get("/tipos-materiales");
 
         if (!Array.isArray(datos)) {
           throw new Error("La respuesta del servidor no tiene el formato esperado.");
@@ -22,18 +18,13 @@ export default function Reciclaje({ embedded = false }) {
 
         setMateriales(datos);
       } catch (errorSolicitud) {
-        if (errorSolicitud.name !== "AbortError") {
-          setError(errorSolicitud.message || "No fue posible cargar los materiales.");
-        }
+        setError(errorSolicitud.message || "No fue posible cargar los materiales.");
       } finally {
-        if (!controller.signal.aborted) {
-          setCargando(false);
-        }
+        setCargando(false);
       }
     }
 
     cargarMateriales();
-    return () => controller.abort();
   }, []);
 
   // El modo incrustado permite mostrar las actividades dentro del perfil.

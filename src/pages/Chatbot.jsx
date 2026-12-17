@@ -9,23 +9,15 @@ export default function Chatbot() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    const controller = new AbortController();
-
-    // Consulta el historial del usuario autenticado y cancela la solicitud al salir.
-    getMyChatHistory({ signal: controller.signal })
+    // Consulta el historial del usuario autenticado.
+    getMyChatHistory()
       .then(setHistory)
       .catch((requestError) => {
-        if (requestError.name !== "AbortError") {
-          setError(requestError.message);
-        }
+        setError(requestError.message);
       })
       .finally(() => {
-        if (!controller.signal.aborted) {
-          setLoading(false);
-        }
+        setLoading(false);
       });
-
-    return () => controller.abort();
   }, []);
 
   // POST de la pregunta; agrega al historial el registro recibido.

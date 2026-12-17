@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import reciclajeImage from "../assets/img 2.jpg";
+import reciclajeImage from "../assets/img 1.jpg";
 import comunidadImage from "../assets/img 4.jpg";
 import siembraImage from "../assets/img 5.jpg";
 
@@ -53,11 +53,11 @@ export default function Nosotros() {
         </div>
         <div className="about-page__gallery">
           <figure>
-            <img src={reciclajeImage} alt="Personas colaborando en la recolección de materiales reciclables" />
+            <img src={reciclajeImage} alt="Personas separando botellas para reciclar" />
             <figcaption>Reciclar y dar nuevos usos a los materiales.</figcaption>
           </figure>
           <figure>
-            <img src={comunidadImage} alt="Personas trabajando juntas para plantar un árbol" />
+            <img src={comunidadImage} alt="Dos personas plantan un árbol juntas" />
             <figcaption>Sumar esfuerzos para cuidar nuestro entorno.</figcaption>
           </figure>
           <figure>

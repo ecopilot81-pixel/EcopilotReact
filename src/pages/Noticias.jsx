@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
+import { apiAssetUrl } from "../api/api";
 import {
-  apiAssetUrl,
-  createApiData,
-  deleteApiData,
-  getApiData,
-  updateApiData,
-} from "../api/client";
+  deleteNews,
+  getNews,
+  getNewsCategories,
+  saveNews,
+} from "../api/auth";
 
 const emptyForm = {
   titulo: "",
@@ -39,14 +39,10 @@ export default function Noticias({ auth }) {
   const authUserId = auth?.user?.id;
 
   useEffect(() => {
-    const controller = new AbortController();
-
     // GET de categorías globales.
     async function cargarCategorias() {
       try {
-        const datos = await getApiData("categorias-globales", {
-          signal: controller.signal,
-        });
+        const datos = await getNewsCategories();
 
         if (!Array.isArray(datos)) {
           throw new Error("La respuesta del servidor no tiene el formato esperado.");
@@ -55,29 +51,20 @@ export default function Noticias({ auth }) {
         // Guarda las categorías recibidas para presentarlas en la vista.
         setCategorias(datos);
       } catch (errorSolicitud) {
-        if (errorSolicitud.name !== "AbortError") {
-          setError(errorSolicitud.message || "No fue posible cargar las categorías.");
-        }
+        setError(errorSolicitud.message || "No fue posible cargar las categorías.");
       } finally {
-        if (!controller.signal.aborted) {
-          setCargando(false);
-        }
+        setCargando(false);
       }
     }
 
     cargarCategorias();
-    return () => controller.abort();
   }, []);
 
   useEffect(() => {
-    const controller = new AbortController();
-
     // GET de noticias con sus categorías y autores.
     async function cargarNoticias() {
       try {
-        const datos = await getApiData("consultas/noticias", {
-          signal: controller.signal,
-        });
+        const datos = await getNews();
 
         if (!Array.isArray(datos)) {
           throw new Error("La respuesta del servidor no tiene el formato esperado.");
@@ -88,18 +75,13 @@ export default function Noticias({ auth }) {
           authUserId || noticia.estado_noticia === "publicada"
         ));
       } catch (errorSolicitud) {
-        if (errorSolicitud.name !== "AbortError") {
-          setErrorNoticias(errorSolicitud.message || "No fue posible cargar las noticias.");
-        }
+        setErrorNoticias(errorSolicitud.message || "No fue posible cargar las noticias.");
       } finally {
-        if (!controller.signal.aborted) {
-          setCargandoNoticias(false);
-        }
+        setCargandoNoticias(false);
       }
     }
 
     cargarNoticias();
-    return () => controller.abort();
   }, [authUserId]);
 
   function iniciarEdicion(noticia) {
@@ -143,17 +125,15 @@ export default function Noticias({ auth }) {
     }
 
     try {
-      // Envía el formulario como multipart para que Laravel reciba el archivo.
-      if (noticiaEditando) {
-        await updateApiData("noticias", noticiaEditando, datos);
-        setMensajeFormulario("Noticia actualizada correctamente.");
-      } else {
-        await createApiData("noticias", datos);
-        setMensajeFormulario("Noticia guardada correctamente.");
-      }
+      await saveNews(datos, noticiaEditando);
+      setMensajeFormulario(
+        noticiaEditando
+          ? "Noticia actualizada correctamente."
+          : "Noticia guardada correctamente.",
+      );
 
       cancelarEdicion();
-      const datosActualizados = await getApiData("consultas/noticias");
+      const datosActualizados = await getNews();
       setNoticias(datosActualizados.filter((noticia) =>
         authUserId || noticia.estado_noticia === "publicada"
       ));
@@ -179,7 +159,8 @@ export default function Noticias({ auth }) {
     setMensajeFormulario("");
 
     try {
-      await deleteApiData("noticias", id);
+      // Elimina la noticia seleccionada por su identificador.
+      await deleteNews(id);
       setNoticias((actuales) => actuales.filter((noticia) => noticia.id !== id));
       setMensajeFormulario("Noticia eliminada correctamente.");
       if (noticiaEditando === id) {

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getApiData } from "../api/client";
+import api from "../api/api";
 
 export default function Tienda() {
   const [categorias, setCategorias] = useState([]);
@@ -7,14 +7,11 @@ export default function Tienda() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    const controller = new AbortController();
-
     // GET de categorías de tienda con sus artículos.
     async function cargarTienda() {
       try {
-        const datos = await getApiData("consultas/categorias-tienda-items", {
-          signal: controller.signal,
-        });
+        // Llamada directa al endpoint de categorías y artículos.
+        const { data: datos } = await api.get("/consultas/categorias-tienda-items");
 
         if (!Array.isArray(datos)) {
           throw new Error("La respuesta del servidor no tiene el formato esperado.");
@@ -22,18 +19,13 @@ export default function Tienda() {
 
         setCategorias(datos);
       } catch (errorSolicitud) {
-        if (errorSolicitud.name !== "AbortError") {
-          setError(errorSolicitud.message || "No fue posible cargar la tienda.");
-        }
+        setError(errorSolicitud.message || "No fue posible cargar la tienda.");
       } finally {
-        if (!controller.signal.aborted) {
-          setCargando(false);
-        }
+        setCargando(false);
       }
     }
 
     cargarTienda();
-    return () => controller.abort();
   }, []);
 
   const cantidadArticulos = categorias.reduce(

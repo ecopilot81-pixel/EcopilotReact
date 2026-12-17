@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getApiData } from "../api/client";
+import api from "../api/api";
 
 export default function Ranking({ embedded = false }) {
   const [rankings, setRankings] = useState([]);
@@ -7,14 +7,11 @@ export default function Ranking({ embedded = false }) {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    const controller = new AbortController();
-
     // GET del ranking semanal con los usuarios asociados.
     async function cargarRankings() {
       try {
-        const datos = await getApiData("consultas/rankings", {
-          signal: controller.signal,
-        });
+        // Llamada directa al endpoint de consultas.
+        const { data: datos } = await api.get("/consultas/rankings");
 
         if (!Array.isArray(datos)) {
           throw new Error("La respuesta del servidor no tiene el formato esperado.");
@@ -27,18 +24,13 @@ export default function Ranking({ embedded = false }) {
             .sort((a, b) => a.posicion - b.posicion),
         );
       } catch (errorSolicitud) {
-        if (errorSolicitud.name !== "AbortError") {
-          setError(errorSolicitud.message || "No fue posible cargar el ranking.");
-        }
+        setError(errorSolicitud.message || "No fue posible cargar el ranking.");
       } finally {
-        if (!controller.signal.aborted) {
-          setCargando(false);
-        }
+        setCargando(false);
       }
     }
 
     cargarRankings();
-    return () => controller.abort();
   }, []);
 
   // El modo incrustado adapta el encabezado sin duplicar la página.

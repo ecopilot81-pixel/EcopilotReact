@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { getMyProfile, saveMyProfile } from "../api/auth";
-import { apiAssetUrl } from "../api/client";
+import { apiAssetUrl } from "../api/api";
 // Se integra para mostrar el ranking dentro del perfil.
 import Ranking from "./Ranking";
 // Se integra para mostrar materiales reciclables dentro del perfil.
@@ -27,9 +27,7 @@ export default function Perfil({ auth }) {
 
   // GET del perfil asociado a la sesión.
   useEffect(() => {
-    const controller = new AbortController();
-
-    getMyProfile({ signal: controller.signal })
+    getMyProfile()
       .then((datos) => {
         setPerfil(datos);
         const partesNombre = (datos.profile?.nombre || datos.user.name).split(/\s+/);
@@ -44,17 +42,11 @@ export default function Perfil({ auth }) {
         });
       })
       .catch((requestError) => {
-        if (requestError.name !== "AbortError") {
-          setError(requestError.message);
-        }
+        setError(requestError.message);
       })
       .finally(() => {
-        if (!controller.signal.aborted) {
-          setCargando(false);
-        }
+        setCargando(false);
       });
-
-    return () => controller.abort();
   }, []);
 
   function actualizarCampo(event) {
