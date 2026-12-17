@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
+import { apiAssetUrl } from "../api/api";
 import {
-  apiAssetUrl,
-  createApiData,
-  deleteApiData,
-  getApiData,
-  updateApiData,
-} from "../api/client";
+  deleteNews,
+  getNews,
+  getNewsCategories,
+  saveNews,
+} from "../api/auth";
 
 const emptyForm = {
   titulo: "",
@@ -39,14 +39,10 @@ export default function Noticias({ auth }) {
   const authUserId = auth?.user?.id;
 
   useEffect(() => {
-    const controller = new AbortController();
-
     // GET de categorías globales.
     async function cargarCategorias() {
       try {
-        const datos = await getApiData("categorias-globales", {
-          signal: controller.signal,
-        });
+        const datos = await getNewsCategories();
 
         if (!Array.isArray(datos)) {
           throw new Error("La respuesta del servidor no tiene el formato esperado.");
@@ -55,29 +51,20 @@ export default function Noticias({ auth }) {
         // Guarda las categorías recibidas para presentarlas en la vista.
         setCategorias(datos);
       } catch (errorSolicitud) {
-        if (errorSolicitud.name !== "AbortError") {
-          setError(errorSolicitud.message || "No fue posible cargar las categorías.");
-        }
+        setError(errorSolicitud.message || "No fue posible cargar las categorías.");
       } finally {
-        if (!controller.signal.aborted) {
-          setCargando(false);
-        }
+        setCargando(false);
       }
     }
 
     cargarCategorias();
-    return () => controller.abort();
   }, []);
 
   useEffect(() => {
-    const controller = new AbortController();
-
     // GET de noticias con sus categorías y autores.
     async function cargarNoticias() {
       try {
-        const datos = await getApiData("consultas/noticias", {
-          signal: controller.signal,
-        });
+        const datos = await getNews();
 
         if (!Array.isArray(datos)) {
           throw new Error("La respuesta del servidor no tiene el formato esperado.");
@@ -88,18 +75,13 @@ export default function Noticias({ auth }) {
           authUserId || noticia.estado_noticia === "publicada"
         ));
       } catch (errorSolicitud) {
-        if (errorSolicitud.name !== "AbortError") {
-          setErrorNoticias(errorSolicitud.message || "No fue posible cargar las noticias.");
-        }
+        setErrorNoticias(errorSolicitud.message || "No fue posible cargar las noticias.");
       } finally {
-        if (!controller.signal.aborted) {
-          setCargandoNoticias(false);
-        }
+        setCargandoNoticias(false);
       }
     }
 
     cargarNoticias();
-    return () => controller.abort();
   }, [authUserId]);
 
   function iniciarEdicion(noticia) {
@@ -143,17 +125,15 @@ export default function Noticias({ auth }) {
     }
 
     try {
-      // Envía el formulario como multipart para que Laravel reciba el archivo.
-      if (noticiaEditando) {
-        await updateApiData("noticias", noticiaEditando, datos);
-        setMensajeFormulario("Noticia actualizada correctamente.");
-      } else {
-        await createApiData("noticias", datos);
-        setMensajeFormulario("Noticia guardada correctamente.");
-      }
+      await saveNews(datos, noticiaEditando);
+      setMensajeFormulario(
+        noticiaEditando
+          ? "Noticia actualizada correctamente."
+          : "Noticia guardada correctamente.",
+      );
 
       cancelarEdicion();
-      const datosActualizados = await getApiData("consultas/noticias");
+      const datosActualizados = await getNews();
       setNoticias(datosActualizados.filter((noticia) =>
         authUserId || noticia.estado_noticia === "publicada"
       ));
@@ -179,7 +159,8 @@ export default function Noticias({ auth }) {
     setMensajeFormulario("");
 
     try {
-      await deleteApiData("noticias", id);
+      // Elimina la noticia seleccionada por su identificador.
+      await deleteNews(id);
       setNoticias((actuales) => actuales.filter((noticia) => noticia.id !== id));
       setMensajeFormulario("Noticia eliminada correctamente.");
       if (noticiaEditando === id) {
@@ -194,10 +175,14 @@ export default function Noticias({ auth }) {
     }
   }
 
-  // Limita la lista mostrada a la categoría elegida; null representa "Todas".
-  const noticiasFiltradas = categoriaSeleccionada === null
-    ? noticias
-    : noticias.filter((noticia) => noticia.categoria_global_id === categoriaSeleccionada);
+  const noticiasFiltradas = noticias
+    .filter((noticia) =>
+      categoriaSeleccionada === null ||
+      String(noticia.categoria_global_id) === String(categoriaSeleccionada)
+    )
+    .sort((a, b) =>
+      new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime()
+    );
   const nombreCategoriaSeleccionada = categorias.find(
     (categoria) => categoria.id === categoriaSeleccionada,
   )?.nombre;
@@ -211,16 +196,16 @@ export default function Noticias({ auth }) {
   return (
     <div className="visual-page">
       <header className="visual-page__header">
-        <span className="visual-eyebrow">Conocimiento</span>
-        <h1>Noticias y publicaciones científicas</h1>
-        <p>Información, novedades y publicaciones para una comunidad más sostenible.</p>
+        <span className="visual-eyebrow">Comunidad EcoPilot</span>
+        <h1>Ideas que mueven al planeta</h1>
+        <p>Noticias, experiencias y consejos para reciclar mejor, compartidos en un solo lugar.</p>
       </header>
 
       <section aria-labelledby="categorias-heading">
         <div className="visual-section-heading">
           <div>
-            <h2 id="categorias-heading">Categorías</h2>
-            <p>Selecciona una categoría para filtrar las noticias.</p>
+            <h2 id="categorias-heading">Explora el feed</h2>
+            <p>Elige un tema para ver publicaciones de la comunidad.</p>
           </div>
           {!cargando && !error && (
             <span className="visual-tag">{categorias.length} categorías</span>
@@ -245,7 +230,7 @@ export default function Noticias({ auth }) {
 
         {/* Cada botón filtra las noticias y muestra cuántas publicaciones tiene la categoría. */}
         {!cargando && !error && categorias.length > 0 && (
-          <div className="visual-category-grid" aria-label="Filtrar noticias por categoría">
+          <div className="visual-category-grid" role="group" aria-label="Filtrar publicaciones por categoría">
             <button
               className={`visual-panel visual-category-card visual-category-button ${
                 categoriaSeleccionada === null ? "is-selected" : ""
@@ -254,13 +239,13 @@ export default function Noticias({ auth }) {
               aria-pressed={categoriaSeleccionada === null}
               onClick={() => seleccionarCategoria(null)}
             >
-              <span aria-hidden="true">📰</span>
               <span className="visual-category-card__name">Todas</span>
-              <span className="visual-category-card__count">{noticias.length} noticias</span>
+              <span className="visual-category-card__count">{noticias.length}</span>
             </button>
             {categorias.map((categoria) => {
               const cantidadNoticias = noticias.filter(
-                (noticia) => noticia.categoria_global_id === categoria.id,
+                (noticia) =>
+                  String(noticia.categoria_global_id) === String(categoria.id),
               ).length;
 
               return (
@@ -273,11 +258,8 @@ export default function Noticias({ auth }) {
                   aria-pressed={categoriaSeleccionada === categoria.id}
                   onClick={() => seleccionarCategoria(categoria.id)}
                 >
-                  <span aria-hidden="true">🏷️</span>
                   <span className="visual-category-card__name">{categoria.nombre}</span>
-                  <span className="visual-category-card__count">
-                    {cantidadNoticias} {cantidadNoticias === 1 ? "noticia" : "noticias"}
-                  </span>
+                  <span className="visual-category-card__count">{cantidadNoticias}</span>
                 </button>
               );
             })}
@@ -287,10 +269,15 @@ export default function Noticias({ auth }) {
 
       {auth?.user && (
         <section className="visual-panel news-form-panel" aria-labelledby="news-form-title">
-          <h2 id="news-form-title">
-            {noticiaEditando ? "Editar noticia" : "Crear noticia"}
-          </h2>
-          <form className="news-form" onSubmit={guardarNoticia}>
+          <details className="news-composer" open={Boolean(noticiaEditando)}>
+            <summary>{noticiaEditando ? "Editar publicación" : "¿Tienes algo para compartir? Crear publicación"}</summary>
+            <h2 id="news-form-title">
+              {noticiaEditando ? "Editar publicación" : "Comparte una noticia o consejo"}
+            </h2>
+            <p className="news-composer__hint">
+              Agrega una imagen, escribe un resumen y comparte la información completa.
+            </p>
+            <form className="news-form" onSubmit={guardarNoticia}>
             <label>
               Título
               <input
@@ -394,7 +381,8 @@ export default function Noticias({ auth }) {
                 </button>
               )}
             </div>
-          </form>
+            </form>
+          </details>
         </section>
       )}
 
@@ -402,12 +390,12 @@ export default function Noticias({ auth }) {
         <div className="visual-section-heading">
           <div>
             <h2 id="noticias-heading">
-              {nombreCategoriaSeleccionada || "Últimas noticias"}
+              {nombreCategoriaSeleccionada || "Publicaciones recientes"}
             </h2>
             <p>
               {nombreCategoriaSeleccionada
-                ? `Noticias de la categoría ${nombreCategoriaSeleccionada}.`
-                : "Publicaciones recientes de la comunidad EcoPilot."}
+                ? `Novedades y consejos sobre ${nombreCategoriaSeleccionada.toLowerCase()}.`
+                : "Historias, ideas y acciones sostenibles de la comunidad."}
             </p>
           </div>
           {!cargandoNoticias && !errorNoticias && (
@@ -430,40 +418,65 @@ export default function Noticias({ auth }) {
         {!cargandoNoticias && !errorNoticias && noticiasFiltradas.length === 0 && (
           <p className="visual-data-message">
             {categoriaSeleccionada === null
-              ? "No hay noticias publicadas por el momento."
-              : `Todavía no hay noticias publicadas en ${nombreCategoriaSeleccionada || "esta categoría"}.`}
+              ? "No hay publicaciones todavía. Vuelve pronto para ver novedades."
+              : `Todavía no hay publicaciones en ${nombreCategoriaSeleccionada || "esta categoría"}.`}
           </p>
         )}
 
         {/* Presenta cada noticia publicada con la información recibida desde el backend. */}
         {!cargandoNoticias && !errorNoticias && noticiasFiltradas.length > 0 && (
           <div className="visual-news-grid">
-            {noticiasFiltradas.map((noticia) => (
+            {noticiasFiltradas.map((noticia) => {
+              const autor = noticia.user?.name || "Equipo EcoPilot";
+
+              return (
               <article className="visual-panel visual-news-card" key={noticia.id}>
+                <header className="visual-news-card__header">
+                  <span className="visual-news-card__avatar" aria-hidden="true">
+                    {autor.charAt(0).toLocaleUpperCase("es")}
+                  </span>
+                  <div className="visual-news-card__byline">
+                    <strong>{autor}</strong>
+                    <span>
+                      Comunidad EcoPilot
+                      {noticia.created_at && (
+                        <>
+                          {" · "}
+                          <time dateTime={noticia.created_at}>
+                            {new Date(noticia.created_at).toLocaleDateString("es-CO")}
+                          </time>
+                        </>
+                      )}
+                    </span>
+                  </div>
+                  <span className="visual-tag">
+                    {noticia.categoria_global?.nombre || "General"}
+                  </span>
+                  {auth?.user && noticia.estado_noticia !== "publicada" && (
+                    <span className="visual-tag">{noticia.estado_noticia}</span>
+                  )}
+                </header>
+                <h3>{noticia.titulo}</h3>
+                <p>{noticia.resumen}</p>
                 {noticia.imagen_destacada && (
                   <img
                     className="visual-news-card__image"
                     src={apiAssetUrl(noticia.imagen_destacada)}
-                    alt=""
+                    alt={noticia.titulo}
                     loading="lazy"
+                    onError={(event) => {
+                      const image = event.currentTarget;
+                      image.onerror = null;
+                      image.src = apiAssetUrl("/noticias/comunidad-ecopilot.svg");
+                    }}
                   />
                 )}
-                <span className="visual-tag">
-                  {noticia.categoria_global?.nombre || "General"}
-                </span>
-                {auth?.user && noticia.estado_noticia !== "publicada" && (
-                  <span className="visual-tag">{noticia.estado_noticia}</span>
+                {noticia.contenido && (
+                  <details className="visual-news-card__article">
+                    <summary>Leer publicación completa</summary>
+                    <p>{noticia.contenido}</p>
+                  </details>
                 )}
-                <h3>{noticia.titulo}</h3>
-                <p>{noticia.resumen}</p>
-                <div className="visual-news-card__meta">
-                  <span>Por {noticia.user?.name || "Equipo EcoPilot"}</span>
-                  {noticia.created_at && (
-                    <time dateTime={noticia.created_at}>
-                      {new Date(noticia.created_at).toLocaleDateString("es-CO")}
-                    </time>
-                  )}
-                </div>
                 {noticia.fuente && (
                   noticia.url_fuente ? (
                     <a href={noticia.url_fuente} target="_blank" rel="noreferrer">
@@ -488,7 +501,8 @@ export default function Noticias({ auth }) {
                   </div>
                 )}
               </article>
-            ))}
+              );
+            })}
           </div>
         )}
       </section>

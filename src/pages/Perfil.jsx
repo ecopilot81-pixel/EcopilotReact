@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { getMyProfile, saveMyProfile } from "../api/auth";
-import { apiAssetUrl } from "../api/client";
+import { apiAssetUrl } from "../api/api";
 // Se integra para mostrar el ranking dentro del perfil.
 import Ranking from "./Ranking";
 // Se integra para mostrar materiales reciclables dentro del perfil.
@@ -27,9 +27,7 @@ export default function Perfil({ auth }) {
 
   // GET del perfil asociado a la sesión.
   useEffect(() => {
-    const controller = new AbortController();
-
-    getMyProfile({ signal: controller.signal })
+    getMyProfile()
       .then((datos) => {
         setPerfil(datos);
         const partesNombre = (datos.profile?.nombre || datos.user.name).split(/\s+/);
@@ -44,17 +42,11 @@ export default function Perfil({ auth }) {
         });
       })
       .catch((requestError) => {
-        if (requestError.name !== "AbortError") {
-          setError(requestError.message);
-        }
+        setError(requestError.message);
       })
       .finally(() => {
-        if (!controller.signal.aborted) {
-          setCargando(false);
-        }
+        setCargando(false);
       });
-
-    return () => controller.abort();
   }, []);
 
   function actualizarCampo(event) {
@@ -155,12 +147,12 @@ export default function Perfil({ auth }) {
           {/* Permite crear o editar únicamente los datos del perfil de la sesión. */}
           <section className="visual-panel profile-form-panel" aria-labelledby="profile-form-title">
             <h2 id="profile-form-title">
-              {perfil.profile ? "Editar mi perfil" : "Completar mi perfil"}
+              {perfil.profile ? "Editar perfil" : "Completar mi perfil"}
             </h2>
             <form className="profile-form" onSubmit={guardarPerfil}>
               {/* Este nombre se guarda junto con el perfil al enviar el formulario. */}
               <label>
-                Nombre del perfil
+                Nombre
                 <input
                   name="nombre"
                   value={form.nombre}

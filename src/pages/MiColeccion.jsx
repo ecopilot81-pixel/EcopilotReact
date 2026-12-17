@@ -6,24 +6,16 @@ export default function MiColeccion() {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
 
-  // GET de la colección; cancela la solicitud al salir.
+  // GET de la colección.
   useEffect(() => {
-    const controller = new AbortController();
-
-    getMyCollection({ signal: controller.signal })
+    getMyCollection()
       .then(setColeccion)
       .catch((requestError) => {
-        if (requestError.name !== "AbortError") {
-          setError(requestError.message);
-        }
+        setError(requestError.message);
       })
       .finally(() => {
-        if (!controller.signal.aborted) {
-          setCargando(false);
-        }
+        setCargando(false);
       });
-
-    return () => controller.abort();
   }, []);
 
   // Presenta las fechas de reclamación con el formato local de Colombia.

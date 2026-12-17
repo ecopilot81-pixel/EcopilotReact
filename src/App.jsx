@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import { getCurrentUser, getMyProfile, signIn, signOut } from "./api/auth";
-import MainLayout from "./layouts/Main";
+import { getCurrentUser, signIn, signOut } from "./api/auth";
+import Layout from "./layouts/Layout";
 import Home from "./pages/Home";
 import PuntosRecoleccion from "./pages/Puntosrecoleccion";
 import Emprendimientos from "./pages/Emprendimientos";
@@ -32,43 +32,24 @@ function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // Consulta la sesión existente al iniciar la aplicación.
+  // Restaura la sesión existente sin depender de que el endpoint de perfil esté disponible.
   useEffect(() => {
-    const controller = new AbortController();
-
-    getCurrentUser({ signal: controller.signal })
-      .then(async (currentUser) => {
-        if (!currentUser) {
-          setUser(null);
-          return;
-        }
-
-        setUser(currentUser);
-        const { profile } = await getMyProfile({ signal: controller.signal });
-        setUser(withProfileName(currentUser, profile));
-      })
+    getCurrentUser()
+      .then(setUser)
       .catch((requestError) => {
-        if (requestError.name !== "AbortError") {
-          setError(requestError.message);
-        }
+        setError(requestError.message);
       })
       .finally(() => {
-        if (!controller.signal.aborted) {
-          setLoading(false);
-        }
+        setLoading(false);
       });
-
-    return () => controller.abort();
   }, []);
 
   // Actualiza el usuario local después de autenticarlo con Laravel.
   async function login(credentials) {
     const authenticatedUser = await signIn(credentials);
-    const { profile } = await getMyProfile();
-    const displayUser = withProfileName(authenticatedUser, profile);
-    setUser(displayUser);
+    setUser(authenticatedUser);
     setError("");
-    return displayUser;
+    return authenticatedUser;
   }
 
   // Limpia la sesión local después de cerrarla en Laravel.
@@ -91,7 +72,7 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route element={<MainLayout auth={auth} />}>
+        <Route element={<Layout auth={auth} />}>
           <Route path="/" element={<Home />} />
           <Route path="/puntos" element={<PuntosRecoleccion auth={auth} />} />
           <Route path="/emprendimientos" element={<Emprendimientos />} />

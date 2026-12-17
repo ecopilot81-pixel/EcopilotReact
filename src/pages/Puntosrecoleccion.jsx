@@ -1,11 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import {
-  createApiData,
-  deleteApiData,
-  getApiData,
-  updateApiData,
-} from "../api/client";
+import api from "../api/api";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
@@ -184,45 +179,40 @@ export default function PuntosRecoleccion({ auth }) {
   const ubicacionUsuario = routeLocation.state?.ubicacionUsuario ?? null;
   const errorUbicacion = routeLocation.state?.errorUbicacion ?? "";
 
-  async function cargarDatos(signal) {
-    const config = signal ? { signal } : undefined;
+  async function cargarDatos() {
+    // Consulta puntos y zonas con llamadas Axios directas.
     const [puntosData, zonasData] = await Promise.all([
-      getApiData("consultas/puntos-zona", config),
-      getApiData("zonas", config),
+      api.get("/consultas/puntos-zona"),
+      api.get("/zonas"),
     ]);
 
-    if (!Array.isArray(puntosData) || !Array.isArray(zonasData)) {
+    const puntos = puntosData.data;
+    const zonas = zonasData.data;
+
+    if (!Array.isArray(puntos) || !Array.isArray(zonas)) {
       throw new Error("La respuesta del servidor no tiene el formato esperado.");
     }
 
-    setPuntos(puntosData);
-    setZonas(zonasData);
+    setPuntos(puntos);
+    setZonas(zonas);
     setForm((actual) => ({
       ...actual,
-      zona_id: actual.zona_id || String(zonasData[0]?.id || ""),
+      zona_id: actual.zona_id || String(zonas[0]?.id || ""),
     }));
   }
 
   useEffect(() => {
-    const controller = new AbortController();
-
     async function cargarPuntos() {
       try {
-        await cargarDatos(controller.signal);
+        await cargarDatos();
       } catch (errorSolicitud) {
-        if (errorSolicitud.name !== "AbortError") {
-          setError(errorSolicitud.message || "No fue posible cargar los puntos.");
-        }
+        setError(errorSolicitud.message || "No fue posible cargar los puntos.");
       } finally {
-        if (!controller.signal.aborted) {
-          setCargando(false);
-        }
+        setCargando(false);
       }
     }
 
     cargarPuntos();
-
-    return () => controller.abort();
   }, []);
 
   function buscarPuntoMasCercano() {
@@ -318,11 +308,12 @@ export default function PuntosRecoleccion({ auth }) {
     };
 
     try {
+      // Usa PUT para editar y POST para crear.
       if (puntoEditando) {
-        await updateApiData("puntos", puntoEditando, datosPunto);
+        await api.put(`/puntos/${puntoEditando}`, datosPunto);
         setMensaje("Punto actualizado correctamente.");
       } else {
-        await createApiData("puntos", datosPunto);
+        await api.post("/puntos", datosPunto);
         setMensaje("Punto creado correctamente.");
       }
 
@@ -350,7 +341,8 @@ export default function PuntosRecoleccion({ auth }) {
     setMensaje("");
 
     try {
-      await deleteApiData("puntos", id);
+      // Elimina el punto seleccionado por su identificador.
+      await api.delete(`/puntos/${id}`);
       setPuntos((actuales) => actuales.filter((punto) => punto.id !== id));
       setMensaje("Punto eliminado correctamente.");
       if (puntoEditando === id) {
