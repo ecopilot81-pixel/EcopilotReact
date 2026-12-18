@@ -10,8 +10,14 @@ export default function Ranking({ embedded = false }) {
     // GET del ranking semanal con los usuarios asociados.
     async function cargarRankings() {
       try {
-        // Llamada directa al endpoint de consultas.
-        const { data: datos } = await api.get("/consultas/rankings");
+        // Llama al endpoint público una vez y reintenta si el servidor tuvo un fallo temporal.
+        let datos;
+        try {
+          ({ data: datos } = await api.get("/consultas/rankings"));
+        } catch (primerError) {
+          if (primerError.response?.status !== 500) throw primerError;
+          ({ data: datos } = await api.get("/consultas/rankings"));
+        }
 
         if (!Array.isArray(datos)) {
           throw new Error("La respuesta del servidor no tiene el formato esperado.");
@@ -24,7 +30,12 @@ export default function Ranking({ embedded = false }) {
             .sort((a, b) => a.posicion - b.posicion),
         );
       } catch (errorSolicitud) {
-        setError(errorSolicitud.message || "No fue posible cargar el ranking.");
+        // Evita mostrar tecnicismos del servidor y ofrece un mensaje útil.
+        setError(
+          errorSolicitud.response?.status === 500
+            ? "El servidor tuvo un problema temporal."
+            : errorSolicitud.message || "No fue posible cargar el ranking.",
+        );
       } finally {
         setCargando(false);
       }
