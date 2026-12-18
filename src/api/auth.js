@@ -34,13 +34,53 @@
 
   // Perfil del usuario
   export async function getMyProfile() {
-    const { data } = await api.get("/my-profile");
+    // Obtiene el usuario autenticado antes de consultar su perfil asociado.
+    const { data: user } = await api.get("/me");
+    let profile = null;
+
+    try {
+      // El API relaciona el perfil personal con el identificador de usuario.
+      const { data } = await api.get(`/perfiles/${user.id}`);
+      profile = data;
+    } catch (error) {
+      // 404 significa que todavía no existe un perfil personal para crear.
+      if (error.response?.status !== 404) {
+        throw error;
+      }
+    }
+
+    return {
+      user: {
+        ...user,
+        puntos_totales: user.puntos_totales || 0,
+      },
+      profile,
+      stats: {
+        recyclingRecords: 0,
+        claimedRewards: 0,
+      },
+    };
+  }
+
+  export async function saveMyProfile(profileData, { userId, profileId }) {
+    // El API exige asociar el perfil al usuario tanto al crear como al actualizar.
+    profileData.append("user_id", String(userId));
+
+    if (profileId) {
+      // Actualiza el perfil existente usando el recurso de perfiles del API.
+      profileData.append("_method", "PUT");
+      const { data } = await api.post(`/perfiles/${profileId}`, profileData);
+      return data;
+    }
+
+    // Crea el perfil personal la primera vez que se guardan sus datos.
+    const { data } = await api.post("/perfiles", profileData);
     return data;
   }
 
-  export async function saveMyProfile(profileData) {
-    profileData.append("_method", "PUT");
-    const { data } = await api.post("/my-profile", profileData);
+  export async function deleteMyProfile(profileId) {
+    // Elimina solo el registro de perfil personal, sin borrar la cuenta del usuario.
+    const { data } = await api.delete(`/perfiles/${profileId}`);
     return data;
   }
 
