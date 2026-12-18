@@ -14,6 +14,8 @@ import Noticias from "./pages/Noticias";
 import Reciclaje from "./pages/Reciclaje";
 import Ranking from "./pages/Ranking";
 import Perfil from "./pages/Perfil";
+// Formulario independiente para crear, actualizar o borrar los datos del perfil.
+import EditarPerfil from "./pages/EditarPerfil";
 import Tienda from "./pages/Tienda";
 import MiColeccion from "./pages/MiColeccion";
 import Chatbot from "./pages/Chatbot";
@@ -93,7 +95,9 @@ function App() {
           <Route path="/ranking" element={<Ranking />} />
           <Route path="/comunidad" element={<Navigate to="/chatbot" replace />} />
           <Route element={<RequireAuth auth={auth} />}>
-            <Route path="/perfil" element={<Perfil auth={auth} />} />
+            <Route path="/perfil" element={<Perfil />} />
+            {/* Restringe el formulario personal a una ruta separada y autenticada. */}
+            <Route path="/perfil/editar" element={<EditarPerfil auth={auth} />} />
             <Route path="/coleccion" element={<MiColeccion />} />
             <Route path="/chatbot" element={<Chatbot />} />
           </Route>
