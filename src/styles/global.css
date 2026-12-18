@@ -1391,7 +1391,8 @@ h6 {
 
 /* Presenta el registro publico como una tarjeta amplia y sencilla. */
 .registro-punto-container {
-  max-width: 980px;
+  /* Limita el ancho del registro para que los campos verticales no se deformen. */
+  max-width: 620px;
 }
 
 .registro-punto-card {
@@ -1407,10 +1408,23 @@ h6 {
   color: #d7f5df;
 }
 
-.registro-punto-help {
-  margin: 0 0 1.25rem;
-  color: #b9cabf;
-  line-height: 1.5;
+/* Convierte el formulario en una tabla visual simple y clara. */
+.registro-punto-form {
+  /* Mantiene todos los campos verticalmente, sin dividirlos en columnas. */
+  grid-template-columns: 1fr;
+  gap: 0.95rem;
+  margin-top: 1.25rem;
+}
+
+.registro-punto-form label {
+  width: 100%;
+}
+
+.registro-punto-form input,
+.registro-punto-form select {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 3rem;
 }
 
 .registro-punto-form label span {
@@ -1420,7 +1434,8 @@ h6 {
 
 .registro-punto-location {
   display: flex;
-  align-items: end;
+  align-items: flex-end;
+  padding-bottom: 0;
 }
 
 .registro-punto-message {
@@ -1440,10 +1455,52 @@ h6 {
   font-weight: 700;
 }
 
-.registro-punto-link {
+/* Ilumina el boton principal con un verde intenso y una sombra suave. */
+.registro-punto-submit {
+  min-height: 2.9rem;
+  padding-inline: 1.25rem;
+  border: 1px solid #72d58f !important;
+  background: #45b96b !important;
+  box-shadow: 0 8px 18px rgba(69, 185, 107, 0.28);
+  font-weight: 800;
+}
+
+.registro-punto-submit:hover:not(:disabled) {
+  background: #72d58f !important;
+  box-shadow: 0 10px 22px rgba(114, 213, 143, 0.38);
+  transform: translateY(-1px);
+}
+
+/* Presenta Volver al mapa como un boton secundario claro. */
+.registro-punto-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.9rem;
+  padding: 0.55rem 1rem;
+  border: 1px solid rgba(165, 214, 177, 0.35);
+  border-radius: 0.55rem;
   color: #d7f5df;
-  text-decoration: underline;
-  text-underline-offset: 0.2rem;
+  text-decoration: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.registro-punto-back:hover {
+  border-color: #72d58f;
+  background: rgba(114, 213, 143, 0.1);
+}
+
+@media (max-width: 620px) {
+  /* En pantallas pequeñas, cada fila ocupa una sola columna. */
+  .registro-punto-form {
+    grid-template-columns: 1fr;
+  }
+
+  .registro-punto-location,
+  .registro-punto-message,
+  .registro-punto-actions {
+    grid-column: 1;
+  }
 }
 
 /* Presenta las acciones de puntos registrados como botones claramente identificables. */
@@ -2235,6 +2292,197 @@ h6 {
   line-height: 1.5;
 }
 
+/* Centra la tarjeta personal en escritorio y móvil. */
+.visual-profile-card--centered {
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.8rem;
+  text-align: center;
+}
+
+.visual-profile-card--centered .visual-profile-info {
+  width: 100%;
+}
+
+.profile-avatar-wrap {
+  position: relative;
+  width: 5.5rem;
+  height: 5.5rem;
+}
+
+/* Da mayor jerarquia visual a la vista de perfil y su accion de edicion. */
+.profile-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: min(100%, 46rem);
+  margin: 0 auto;
+  padding: clamp(1.4rem, 5vw, 2.5rem);
+  border-color: rgba(114, 213, 143, 0.3);
+  background:
+    radial-gradient(ellipse at 50% 0, rgba(69, 185, 107, 0.2), transparent 58%),
+    linear-gradient(145deg, #263c2e, #14221a);
+}
+
+.profile-hero__decoration {
+  position: absolute;
+  z-index: -1;
+  top: -3.2rem;
+  right: -1.5rem;
+  color: rgba(165, 233, 183, 0.06);
+  font-size: 13rem;
+  line-height: 1;
+  transform: rotate(-18deg);
+  pointer-events: none;
+}
+
+.profile-hero__avatar {
+  width: 6.2rem;
+  height: 6.2rem;
+  flex-basis: 6.2rem;
+  border: 3px solid rgba(165, 233, 183, 0.75);
+  box-shadow: 0 0 0 6px rgba(69, 185, 107, 0.12), 0 10px 24px rgba(0, 0, 0, 0.28);
+  font-size: 2rem;
+}
+
+.profile-hero__info {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+}
+
+.profile-hero__info h2 {
+  margin: 0.25rem 0 0;
+  font-size: clamp(1.45rem, 4vw, 2rem);
+}
+
+.profile-hero__info p {
+  max-width: 40rem;
+  overflow-wrap: anywhere;
+}
+
+.profile-hero__info .profile-hero__alias {
+  color: #a5e9b7;
+  font-weight: 700;
+}
+
+.profile-hero__city {
+  margin-top: 0.3rem !important;
+}
+
+.profile-hero__bio {
+  margin-top: 0.25rem !important;
+}
+
+.profile-edit-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 2.8rem;
+  margin-top: 0.7rem;
+  padding: 0.65rem 1rem;
+  border: 1px solid rgba(165, 233, 183, 0.44);
+  border-radius: 0.75rem;
+  background: linear-gradient(135deg, #45b96b, #328b50);
+  box-shadow: 0 7px 18px rgba(28, 102, 55, 0.3);
+  color: #07100a;
+  font-weight: 800;
+  text-decoration: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.profile-edit-button:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(135deg, #72d58f, #45b96b);
+  box-shadow: 0 10px 22px rgba(28, 102, 55, 0.42);
+}
+
+.profile-edit-button:focus-visible {
+  outline: 3px solid #a5e9b7;
+  outline-offset: 3px;
+}
+
+/* Centra las tres tarjetas de estadisticas y sus contenidos dentro del perfil. */
+.profile-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: min(100%, 46rem);
+  margin: 1rem auto 1.5rem;
+  justify-self: center;
+  text-align: center;
+}
+
+.profile-stat-card {
+  justify-items: center;
+  min-width: 0;
+  border-color: rgba(114, 213, 143, 0.26);
+  background: linear-gradient(145deg, rgba(35, 63, 44, 0.95), rgba(20, 34, 26, 0.98));
+  text-align: center;
+}
+
+.profile-stat-card > span {
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.3));
+}
+
+.profile-stat-card strong {
+  color: #a5e9b7;
+}
+
+.profile-module--card {
+  margin-top: 1.3rem;
+  padding: 1.2rem;
+  border: 1px solid rgba(114, 213, 143, 0.2);
+  border-radius: 1rem;
+  background: linear-gradient(145deg, rgba(30, 48, 36, 0.72), rgba(15, 25, 19, 0.82));
+}
+
+.profile-avatar-wrap .visual-avatar {
+  width: 100%;
+  height: 100%;
+  border: 1px solid rgba(165, 233, 183, 0.55);
+  box-shadow: inset 0 0 0 4px rgba(16, 27, 20, 0.45);
+  font-size: 1.8rem;
+}
+
+/* Oculta el input nativo; la cámara accesible activa el selector de archivos. */
+.profile-photo-input {
+  position: absolute;
+  width: 1px !important;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.profile-photo-button {
+  position: absolute;
+  right: -0.25rem;
+  bottom: -0.15rem;
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  border: 2px solid #26382d;
+  border-radius: 50%;
+  background: #45b96b;
+  color: #07100a;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+}
+
+.profile-photo-button:hover {
+  background: #72d58f;
+}
+
+.profile-photo-button:focus-visible {
+  outline: 3px solid #a5e9b7;
+  outline-offset: 3px;
+}
+
 .profile-form-panel {
   margin: 2rem 0;
 }
@@ -2243,10 +2491,142 @@ h6 {
   margin-top: 0;
 }
 
+.profile-form-toggle {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #eaf5ed;
+  text-align: left;
+  cursor: pointer;
+}
+
+.profile-form-toggle > span:first-child {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.profile-form-toggle strong {
+  font-size: 1.15rem;
+}
+
+.profile-form-toggle small {
+  color: #b5c9ba;
+  line-height: 1.45;
+}
+
+.profile-form-toggle__icon {
+  display: grid;
+  width: 2.7rem;
+  height: 2.7rem;
+  flex: 0 0 2.7rem;
+  place-items: center;
+  border-radius: 50%;
+  background: #45b96b;
+  color: #07100a;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.profile-form-toggle:focus-visible {
+  outline: 3px solid #a5e9b7;
+  outline-offset: 5px;
+}
+
 .profile-form {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 1rem;
+}
+
+/* Sintetiza la edición en un formulario vertical con los datos personales principales. */
+.profile-form--compact {
+  grid-template-columns: 1fr;
+  width: min(100%, 38rem);
+  margin: 1.1rem auto 0;
+  gap: 0.8rem;
+}
+
+/* Mantiene el nuevo editor de perfil en un panel centrado y distinguible. */
+.edit-profile-page {
+  max-width: 860px;
+}
+
+.edit-profile-card {
+  border-color: rgba(114, 213, 143, 0.28);
+  background: linear-gradient(145deg, #1d3828, #14231a);
+}
+
+.edit-profile-card__heading {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid rgba(165, 214, 177, 0.18);
+}
+
+.edit-profile-card__heading h2,
+.edit-profile-card__heading p {
+  margin: 0.35rem 0 0;
+}
+
+.edit-profile-card__heading p {
+  color: #b5c9ba;
+  overflow-wrap: anywhere;
+}
+
+.edit-profile-form {
+  width: min(100%, 42rem);
+}
+
+.edit-profile-form label {
+  font-weight: 650;
+}
+
+.edit-profile-form label span {
+  color: #aab8af;
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+.edit-profile-form input,
+.edit-profile-form textarea {
+  min-height: 2.9rem;
+}
+
+.edit-profile-form textarea {
+  resize: vertical;
+}
+
+.edit-profile-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  margin-top: 0.35rem;
+}
+
+.profile-form__actions .edit-profile-save {
+  /* Resalta la accion principal con el color verde del proyecto. */
+  min-height: 2.8rem;
+  padding-inline: 1.1rem;
+  border-color: #72d58f;
+  background: #45b96b;
+  color: #07100a;
+  font-weight: 800;
+  transition: background-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.profile-form__actions .edit-profile-save:hover:not(:disabled) {
+  /* Ilumina el guardado al pasar el cursor sin cambiar el estado deshabilitado. */
+  background: #72d58f;
+  box-shadow: 0 0 16px rgba(114, 213, 143, 0.55);
+  transform: translateY(-2px);
 }
 
 .profile-form label {
@@ -2291,6 +2671,52 @@ h6 {
 .profile-form__actions button:disabled {
   cursor: not-allowed;
   opacity: 0.6;
+}
+
+/* Distingue la accion destructiva del guardado habitual del perfil. */
+.profile-form__actions .profile-form__delete {
+  border-color: rgba(255, 180, 171, 0.45);
+  background: rgba(131, 43, 43, 0.55);
+  color: #ffe2de;
+  transition: background-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.profile-form__actions .profile-form__delete:hover:not(:disabled) {
+  /* Señala la accion destructiva con un brillo rojo al pasar el cursor. */
+  background: rgba(164, 54, 54, 0.8);
+  box-shadow: 0 0 16px rgba(255, 110, 100, 0.45);
+  transform: translateY(-2px);
+}
+
+/* Presenta el regreso como una accion secundaria azul, distinta de guardar y eliminar. */
+.profile-form__actions .edit-profile-back {
+  display: inline-flex;
+  min-height: 2.8rem;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid rgba(126, 190, 255, 0.55);
+  border-radius: 0.55rem;
+  background: rgba(35, 91, 145, 0.55);
+  color: #e2f1ff;
+  font-weight: 750;
+  text-decoration: none;
+  transition: background-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.profile-form__actions .edit-profile-back:hover {
+  background: rgba(49, 119, 184, 0.8);
+  box-shadow: 0 0 16px rgba(103, 180, 255, 0.5);
+  transform: translateY(-2px);
+}
+
+.profile-form__actions .edit-profile-save:focus-visible,
+.profile-form__actions .profile-form__delete:focus-visible,
+.profile-form__actions .edit-profile-back:focus-visible {
+  /* Mantiene visibles las acciones al navegar con teclado. */
+  outline: 2px solid #fff;
+  outline-offset: 3px;
 }
 
 .visual-stat-grid {
@@ -2820,4 +3246,183 @@ h6 {
 
 .visual-store-section {
   margin: 1rem 0;
+}
+
+@media (max-width: 600px) {
+  /* Compacta el perfil en móvil y conserva espacio para el contenido de cada tarjeta. */
+  .visual-profile-page {
+    display: grid;
+    gap: 0.8rem;
+    width: 100%;
+    padding: 0.5rem 0 2rem;
+  }
+
+  .visual-profile-page .visual-page__header {
+    margin-bottom: 0.15rem;
+  }
+
+  .visual-profile-page .visual-page__header h1 {
+    margin: 0.35rem 0;
+    font-size: 1.65rem;
+  }
+
+  .visual-profile-page .visual-page__header p {
+    margin: 0;
+    font-size: 0.88rem;
+  }
+
+  /* Centra el avatar y la información como en la referencia móvil. */
+  .visual-profile-page .visual-profile-card {
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 1rem 0.8rem;
+    text-align: center;
+  }
+
+  /* Conserva la jerarquia y los espacios de la tarjeta principal en telefono. */
+  .visual-profile-page .profile-hero {
+    gap: 0.7rem;
+    padding: 1.2rem 0.9rem;
+  }
+
+  .visual-profile-page .profile-hero__info {
+    gap: 0.25rem;
+  }
+
+  .visual-profile-page .profile-hero__avatar {
+    width: 4.5rem;
+    height: 4.5rem;
+    flex-basis: 4.5rem;
+  }
+
+  .visual-profile-page .visual-avatar {
+    width: 4rem;
+    height: 4rem;
+    flex-basis: 4rem;
+    border: 1px solid rgba(165, 233, 183, 0.55);
+    box-shadow: inset 0 0 0 4px rgba(16, 27, 20, 0.55);
+    font-size: 1.3rem;
+  }
+
+  .visual-profile-page .profile-avatar-wrap {
+    width: 4.5rem;
+    height: 4.5rem;
+  }
+
+  .visual-profile-page .profile-avatar-wrap .visual-avatar {
+    width: 100%;
+    height: 100%;
+    flex-basis: auto;
+  }
+
+  .visual-profile-page .visual-profile-info {
+    width: 100%;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .visual-profile-page .visual-profile-info h2 {
+    margin: 0.35rem 0;
+    font-size: 1.15rem;
+  }
+
+  .visual-profile-page .visual-profile-info p {
+    margin: 0.2rem 0;
+    font-size: 0.82rem;
+    line-height: 1.4;
+  }
+
+  /* Mantiene las tres métricas en una fila compacta en teléfonos estrechos. */
+  .visual-profile-page .visual-stat-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.4rem;
+    margin: 0;
+  }
+
+  .visual-profile-page .profile-stat-grid {
+    margin: 0.1rem auto 0.5rem;
+  }
+
+  .visual-profile-page .visual-stat-card {
+    justify-items: center;
+    gap: 0.15rem;
+    min-width: 0;
+    padding: 0.65rem 0.25rem;
+    text-align: center;
+  }
+
+  .visual-profile-page .visual-stat-card > span {
+    font-size: 1.05rem;
+  }
+
+  .visual-profile-page .visual-stat-card strong {
+    font-size: 0.95rem;
+  }
+
+  .visual-profile-page .visual-stat-card small {
+    font-size: 0.65rem;
+    line-height: 1.25;
+  }
+
+  /* Hace que editar perfil sea una tarjeta accionable y discreta hasta abrirla. */
+  .visual-profile-page .profile-form-panel {
+    margin: 0;
+    padding: 0.9rem;
+  }
+
+  .visual-profile-page .profile-form-toggle strong {
+    font-size: 1rem;
+  }
+
+  .visual-profile-page .profile-form-toggle small {
+    font-size: 0.75rem;
+  }
+
+  .visual-profile-page .profile-form-toggle__icon {
+    width: 2.4rem;
+    height: 2.4rem;
+    flex-basis: 2.4rem;
+  }
+
+  .visual-profile-page .profile-form {
+    grid-template-columns: 1fr;
+    gap: 0.8rem;
+    margin-top: 1rem;
+  }
+
+  .visual-profile-page .profile-form__wide {
+    grid-column: 1;
+  }
+
+  /* Reduce el espacio entre los módulos de comunidad en la página móvil. */
+  .visual-profile-page .profile-module {
+    margin-top: 0.2rem;
+    padding-top: 0.7rem;
+  }
+
+  /* Ajusta el formulario independiente para que siga comodo en móvil. */
+  .edit-profile-page {
+    padding-top: 0.5rem;
+  }
+
+  .edit-profile-card {
+    padding: 1rem;
+  }
+
+  .edit-profile-card__heading {
+    align-items: flex-start;
+    gap: 0.8rem;
+  }
+
+  .edit-profile-card__heading .profile-avatar-wrap {
+    width: 4.5rem;
+    height: 4.5rem;
+    flex: 0 0 4.5rem;
+  }
+
+  .edit-profile-card__heading .visual-avatar {
+    width: 100%;
+    height: 100%;
+    flex-basis: auto;
+  }
 }
