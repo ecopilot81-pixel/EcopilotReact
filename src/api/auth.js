@@ -36,6 +36,8 @@
   export async function getMyProfile() {
     // Obtiene el usuario autenticado antes de consultar su perfil asociado.
     const { data: user } = await api.get("/me");
+    // Recupera los elementos y premios reales para alimentar las métricas del perfil.
+    const coleccion = await getMyCollection();
     let profile = null;
 
     try {
@@ -56,8 +58,9 @@
       },
       profile,
       stats: {
-        recyclingRecords: 0,
-        claimedRewards: 0,
+        // Cuenta los elementos asociados al inventario y los premios reclamados.
+        recyclingRecords: coleccion.inventory.length,
+        claimedRewards: coleccion.rewards.length,
       },
     };
   }
