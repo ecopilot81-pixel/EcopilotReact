@@ -36,6 +36,16 @@
   export async function getMyProfile() {
     // Obtiene el usuario autenticado antes de consultar su perfil asociado.
     const { data: user } = await api.get("/me");
+    // Carga las estadísticas por separado para que un fallo de colección no bloquee el perfil.
+    let coleccion = null;
+    let statsError = "";
+    try {
+      coleccion = await getMyCollection();
+    } catch (error) {
+      statsError =
+        error.response?.data?.message ||
+        "No fue posible cargar las estadísticas de reciclajes y premios.";
+    }
     let profile = null;
 
     try {
@@ -56,8 +66,10 @@
       },
       profile,
       stats: {
-        recyclingRecords: 0,
-        claimedRewards: 0,
+        // Muestra los conteos de colección solo cuando el endpoint los entrega.
+        recyclingRecords: coleccion ? coleccion.inventory.length : null,
+        claimedRewards: coleccion ? coleccion.rewards.length : null,
+        error: statsError,
       },
     };
   }

@@ -104,15 +104,21 @@ export default function Perfil() {
             </article>
             <article className="visual-stat-card profile-stat-card">
               <span aria-hidden="true">🌱</span>
-              <strong>{perfil.stats.recyclingRecords}</strong>
+              <strong>{perfil.stats.recyclingRecords ?? "—"}</strong>
               <small>Reciclajes</small>
             </article>
             <article className="visual-stat-card profile-stat-card">
               <span aria-hidden="true">🏆</span>
-              <strong>{perfil.stats.claimedRewards}</strong>
+              <strong>{perfil.stats.claimedRewards ?? "—"}</strong>
               <small>Premios</small>
             </article>
           </section>
+          {/* Explica por qué una métrica no está disponible en lugar de presentar ceros engañosos. */}
+          {perfil.stats.error && (
+            <p role="status" className="visual-data-message">
+              {perfil.stats.error}
+            </p>
+          )}
         </>
       )}
 
