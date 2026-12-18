@@ -110,18 +110,15 @@ export default function RegistrarPunto({ auth }) {
   return (
     <div className="puntos-container registro-punto-container">
       <header className="puntos-header">
+        {/* El titulo identifica directamente la tabla de registro. */}
         <h1>Registrar punto de recolección</h1>
-        {/* Explica el objetivo sin exigir conocimientos tecnicos al usuario. */}
-        <p>Ayuda a encontrar más lugares para entregar materiales reciclables.</p>
       </header>
 
       <section className="registro-punto-card" aria-labelledby="registro-punto-title">
         <h2 id="registro-punto-title">Datos del punto</h2>
-        <p className="registro-punto-help">
-          Completa la dirección y el horario. Puedes usar tu ubicación para llenar las coordenadas.
-        </p>
 
         <form className="punto-form registro-punto-form" onSubmit={enviarRegistro}>
+          {/* Organiza los datos principales verticalmente para que el formulario sea uniforme y facil de leer. */}
           <label>
             Nombre del lugar
             <input name="nombre_lugar" value={form.nombre_lugar} onChange={actualizarCampo} maxLength="255" required />
@@ -139,12 +136,12 @@ export default function RegistrarPunto({ auth }) {
             <input name="longitud" type="number" step="any" min="-180" max="180" value={form.longitud} onChange={actualizarCampo} required />
           </label>
           <label>
-            Teléfono <span>(opcional)</span>
-            <input name="telefono" type="tel" value={form.telefono} onChange={actualizarCampo} maxLength="20" />
-          </label>
-          <label>
             Horario de atención
             <input name="horario_atencion" value={form.horario_atencion} onChange={actualizarCampo} maxLength="255" placeholder="Ej: Lunes a sábado, 8:00 a. m. a 5:00 p. m." required />
+          </label>
+          <label>
+            Teléfono <span>(opcional)</span>
+            <input name="telefono" type="tel" value={form.telefono} onChange={actualizarCampo} maxLength="20" />
           </label>
           <label>
             Zona
@@ -166,10 +163,16 @@ export default function RegistrarPunto({ auth }) {
           {mensaje && <p role="status" className="visual-data-message registro-punto-message">{mensaje}</p>}
 
           <div className="punto-form__actions registro-punto-actions">
-            <button type="submit" disabled={guardando || cargandoZonas || zonas.length === 0}>
-              {guardando ? "Registrando..." : "Registrar punto"}
+            {/* Resalta la accion principal de crear el punto. */}
+            <button
+              type="submit"
+              className="registro-punto-submit"
+              disabled={guardando || cargandoZonas || zonas.length === 0}
+            >
+              {guardando ? "Creando punto..." : "Crear punto"}
             </button>
-            <Link className="registro-punto-link" to="/puntos">Volver al mapa</Link>
+            {/* Mantiene disponible la navegacion secundaria sin competir con el boton principal. */}
+            <Link className="registro-punto-back" to="/puntos">Volver al mapa</Link>
           </div>
         </form>
       </section>
