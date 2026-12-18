@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import api from "../api/api";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
@@ -12,6 +11,8 @@ const puntosOficiales = [
     direccion: "Carrera 4B Este # 11B-16, Popayán, Cauca",
     horario: "Lunes a viernes: 8:00 a. m. a 12:00 p. m. y 2:00 p. m. a 5:30 p. m.",
     sitio: "https://www.aremarpo.co/",
+    imagen: "https://files.cdn-files-a.com/uploads/9475892/2000_67aa75e68617a-thumbnail.jpg",
+    imagenAlt: "Publicidad oficial de AREMARPO",
     coordenadas: { lat: 2.4325386, lng: -76.6002859 },
   },
   {
@@ -21,6 +22,8 @@ const puntosOficiales = [
     direccion: "Kilómetro 3, Bodega B1, Lote E Especial B, Río Blanco, Popayán, Cauca",
     horario: "Lunes a sábado: 8:00 a. m. a 5:00 p. m.",
     sitio: "https://asocampoa.wixsite.com/asocampo",
+    imagen: "https://static.wixstatic.com/media/6ef5d9_a347951f32bc4ab8a2958929ac035503~mv2.jpeg/v1/crop/x_92,y_0,w_1060,h_864/fill/w_600,h_489,al_c,q_80,usm_0.66_1.00_0.01,enc_avif,quality_auto/WhatsApp%20Image%202018-10-08%20at%2009.28.48.jp.jpeg",
+    imagenAlt: "Actividad real de ASOCAMPO relacionada con el reciclaje",
     paginaSocial: {
       etiqueta: "Facebook",
       url: "https://www.facebook.com/asocampo.ambiental/",
@@ -42,17 +45,6 @@ const puntosOficiales = [
     coordenadas: { lat: 2.4592813, lng: -76.5950452 },
   },
 ];
-
-const emptyForm = {
-  nombre_lugar: "",
-  direccion: "",
-  latitud: "",
-  longitud: "",
-  telefono: "",
-  horario_atencion: "",
-  estado_punto: "activo",
-  zona_id: "",
-};
 
 function calcularDistancia(origen, destino) {
   const gradosARadianes = (grados) => (grados * Math.PI) / 180;
@@ -89,6 +81,7 @@ function crearEnlaceRuta(punto, origen) {
   return `https://www.google.com/maps/dir/?${parametros.toString()}`;
 }
 
+// Crea y actualiza el mapa cuando cambia la ubicacion o el punto cercano.
 function MapaPuntos({ puntoMasCercano, ubicacionUsuario }) {
   const mapaRef = useRef(null);
 
@@ -161,59 +154,13 @@ function MapaPuntos({ puntoMasCercano, ubicacionUsuario }) {
   );
 }
 
-export default function PuntosRecoleccion({ auth }) {
+export default function PuntosRecoleccion() {
   const routeLocation = useLocation();
   const navigate = useNavigate();
   const [buscandoCercano, setBuscandoCercano] = useState(false);
-  const [puntos, setPuntos] = useState([]);
-  const [zonas, setZonas] = useState([]);
-  const [cargando, setCargando] = useState(true);
-  const [error, setError] = useState("");
-  const [errorFormulario, setErrorFormulario] = useState("");
-  const [mensaje, setMensaje] = useState("");
-  const [form, setForm] = useState(emptyForm);
-  const [puntoEditando, setPuntoEditando] = useState(null);
-  const [guardando, setGuardando] = useState(false);
-  const [eliminandoId, setEliminandoId] = useState(null);
 
   const ubicacionUsuario = routeLocation.state?.ubicacionUsuario ?? null;
   const errorUbicacion = routeLocation.state?.errorUbicacion ?? "";
-
-  async function cargarDatos() {
-    // Consulta puntos y zonas con llamadas Axios directas.
-    const [puntosData, zonasData] = await Promise.all([
-      api.get("/consultas/puntos-zona"),
-      api.get("/zonas"),
-    ]);
-
-    const puntos = puntosData.data;
-    const zonas = zonasData.data;
-
-    if (!Array.isArray(puntos) || !Array.isArray(zonas)) {
-      throw new Error("La respuesta del servidor no tiene el formato esperado.");
-    }
-
-    setPuntos(puntos);
-    setZonas(zonas);
-    setForm((actual) => ({
-      ...actual,
-      zona_id: actual.zona_id || String(zonas[0]?.id || ""),
-    }));
-  }
-
-  useEffect(() => {
-    async function cargarPuntos() {
-      try {
-        await cargarDatos();
-      } catch (errorSolicitud) {
-        setError(errorSolicitud.message || "No fue posible cargar los puntos.");
-      } finally {
-        setCargando(false);
-      }
-    }
-
-    cargarPuntos();
-  }, []);
 
   function buscarPuntoMasCercano() {
     if (!navigator.geolocation) {
@@ -270,93 +217,6 @@ export default function PuntosRecoleccion({ auth }) {
         )
       : null;
 
-  function editarPunto(punto) {
-    setPuntoEditando(punto.id);
-    setErrorFormulario("");
-    setMensaje("");
-    setForm({
-      nombre_lugar: punto.nombre_lugar || "",
-      direccion: punto.direccion || "",
-      latitud: punto.latitud || "",
-      longitud: punto.longitud || "",
-      telefono: punto.telefono || "",
-      horario_atencion: punto.horario_atencion || "",
-      estado_punto: punto.estado_punto || "activo",
-      zona_id: String(punto.zona_id || ""),
-    });
-  }
-
-  function cancelarEdicion() {
-    setPuntoEditando(null);
-    setErrorFormulario("");
-    setForm({ ...emptyForm, zona_id: String(zonas[0]?.id || "") });
-  }
-
-  async function guardarPunto(event) {
-    event.preventDefault();
-    setGuardando(true);
-    setErrorFormulario("");
-    setMensaje("");
-
-    const datosPunto = {
-      ...form,
-      latitud: Number(form.latitud),
-      longitud: Number(form.longitud),
-      telefono: form.telefono || null,
-      zona_id: Number(form.zona_id),
-      administrador_id: auth?.user?.id,
-    };
-
-    try {
-      // Usa PUT para editar y POST para crear.
-      if (puntoEditando) {
-        await api.put(`/puntos/${puntoEditando}`, datosPunto);
-        setMensaje("Punto actualizado correctamente.");
-      } else {
-        await api.post("/puntos", datosPunto);
-        setMensaje("Punto creado correctamente.");
-      }
-
-      cancelarEdicion();
-      await cargarDatos();
-    } catch (requestError) {
-      const errores = requestError.response?.data?.errors;
-      setErrorFormulario(
-        Object.values(errores || {}).flat()[0] ||
-          requestError.response?.data?.message ||
-          requestError.message,
-      );
-    } finally {
-      setGuardando(false);
-    }
-  }
-
-  async function eliminarPunto(id) {
-    if (!window.confirm("¿Seguro que deseas eliminar este punto?")) {
-      return;
-    }
-
-    setEliminandoId(id);
-    setErrorFormulario("");
-    setMensaje("");
-
-    try {
-      // Elimina el punto seleccionado por su identificador.
-      await api.delete(`/puntos/${id}`);
-      setPuntos((actuales) => actuales.filter((punto) => punto.id !== id));
-      setMensaje("Punto eliminado correctamente.");
-      if (puntoEditando === id) {
-        cancelarEdicion();
-      }
-    } catch (requestError) {
-      setErrorFormulario(
-        requestError.response?.data?.message || requestError.message,
-      );
-    } finally {
-      setEliminandoId(null);
-    }
-  }
-
   return (
     <div className="puntos-container">
       <header className="puntos-header">
@@ -367,7 +227,7 @@ export default function PuntosRecoleccion({ auth }) {
       <div className="puntos-content-layout">
         <section className="mapa-section">
           <div className="mapa-section__heading">
-            <h2>Mapa de Popayán</h2>
+            {/* Se elimina el titulo para dejar el mapa como unico contenido principal. */}
             <button
               type="button"
               className="puntos-nearest-button"
@@ -377,11 +237,7 @@ export default function PuntosRecoleccion({ auth }) {
               {buscandoCercano ? "Buscando ubicación..." : "Usar mi ubicación"}
             </button>
           </div>
-          <p className="puntos-location-help">
-            Al dar permiso, el mapa se centra en el punto oficial más cercano. La cercanía
-            se estima en línea recta y los marcadores usan coordenadas aproximadas. La ruta
-            se abre en Google Maps.
-          </p>
+          {/* Se elimina el texto explicativo; los controles permanecen visibles e intuitivos. */}
           {errorUbicacion && (
             <p role="alert" className="visual-data-message visual-data-message--error">
               {errorUbicacion}
@@ -392,6 +248,16 @@ export default function PuntosRecoleccion({ auth }) {
               puntoMasCercano={puntoMasCercano}
               ubicacionUsuario={ubicacionUsuario}
             />
+          </div>
+          <div className="mapa-section__actions">
+            {/* Crear punto abre una vista independiente para usuarios autenticados o invitados. */}
+            <button
+              type="button"
+              className="puntos-nearest-button"
+              onClick={() => navigate("/puntos/registrar")}
+            >
+              Crear punto
+            </button>
           </div>
           {puntoMasCercano && (
             <div className="punto-nearest-result" role="status">
@@ -411,122 +277,8 @@ export default function PuntosRecoleccion({ auth }) {
           )}
         </section>
 
-        {auth?.user && (
-          <section className="punto-form-section" aria-labelledby="punto-form-title">
-            <h2 id="punto-form-title">
-              {puntoEditando ? "Editar punto de recolección" : "Registrar punto de recolección"}
-            </h2>
-            <form className="punto-form" onSubmit={guardarPunto}>
-              <label>
-                Nombre del lugar
-                <input
-                  name="nombre_lugar"
-                  value={form.nombre_lugar}
-                  onChange={(event) => setForm({ ...form, nombre_lugar: event.target.value })}
-                  maxLength="255"
-                  required
-                />
-              </label>
-              <label>
-                Dirección
-                <input
-                  name="direccion"
-                  value={form.direccion}
-                  onChange={(event) => setForm({ ...form, direccion: event.target.value })}
-                  maxLength="255"
-                  required
-                />
-              </label>
-              <label>
-                Latitud
-                <input
-                  name="latitud"
-                  type="number"
-                  step="any"
-                  min="-90"
-                  max="90"
-                  value={form.latitud}
-                  onChange={(event) => setForm({ ...form, latitud: event.target.value })}
-                  required
-                />
-              </label>
-              <label>
-                Longitud
-                <input
-                  name="longitud"
-                  type="number"
-                  step="any"
-                  min="-180"
-                  max="180"
-                  value={form.longitud}
-                  onChange={(event) => setForm({ ...form, longitud: event.target.value })}
-                  required
-                />
-              </label>
-              <label>
-                Teléfono
-                <input
-                  name="telefono"
-                  value={form.telefono}
-                  onChange={(event) => setForm({ ...form, telefono: event.target.value })}
-                  maxLength="20"
-                />
-              </label>
-              <label>
-                Horario de atención
-                <input
-                  name="horario_atencion"
-                  value={form.horario_atencion}
-                  onChange={(event) => setForm({ ...form, horario_atencion: event.target.value })}
-                  maxLength="255"
-                  required
-                />
-              </label>
-              <label>
-                Zona
-                <select
-                  name="zona_id"
-                  value={form.zona_id}
-                  onChange={(event) => setForm({ ...form, zona_id: event.target.value })}
-                  required
-                >
-                  {zonas.map((zona) => (
-                    <option key={zona.id} value={zona.id}>{zona.nombre}</option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                Estado
-                <select
-                  name="estado_punto"
-                  value={form.estado_punto}
-                  onChange={(event) => setForm({ ...form, estado_punto: event.target.value })}
-                >
-                  <option value="activo">Activo</option>
-                  <option value="inactivo">Inactivo</option>
-                </select>
-              </label>
-              {errorFormulario && (
-                <p role="alert" className="visual-data-message--error">
-                  {errorFormulario}
-                </p>
-              )}
-              {mensaje && <p role="status">{mensaje}</p>}
-              <div className="punto-form__actions">
-                <button type="submit" disabled={guardando || zonas.length === 0}>
-                  {guardando ? "Guardando..." : puntoEditando ? "Guardar cambios" : "Crear punto"}
-                </button>
-                {puntoEditando && (
-                  <button type="button" onClick={cancelarEdicion} disabled={guardando}>
-                    Cancelar
-                  </button>
-                )}
-              </div>
-            </form>
-          </section>
-        )}
-
         <section className="ubicaciones-section">
+          {/* Mantiene visibles los puntos oficiales sin mezclar el listado adicional. */}
           <div className="puntos-list-heading">
             <h2>Puntos oficiales</h2>
             <span className="visual-tag">{puntosOficiales.length} puntos</span>
@@ -534,6 +286,15 @@ export default function PuntosRecoleccion({ auth }) {
           <div className="puntos-list">
             {puntosOficiales.map((punto) => (
               <article className="punto-card" key={punto.id}>
+                {/* Solo muestra imágenes reales obtenidas de fuentes oficiales. */}
+                {punto.imagen && (
+                  <img
+                    className="punto-card__image"
+                    src={punto.imagen}
+                    alt={punto.imagenAlt}
+                    loading="lazy"
+                  />
+                )}
                 <div className="punto-card__heading">
                   <h3>{punto.nombre}</h3>
                 </div>
@@ -582,51 +343,18 @@ export default function PuntosRecoleccion({ auth }) {
               </article>
             ))}
           </div>
+          {/* Abre la vista JSX independiente donde se gestionan los puntos registrados. */}
+          <div className="mas-puntos">
+            <button
+              type="button"
+              className="puntos-nearest-button mas-puntos__toggle"
+              onClick={() => navigate("/puntos/registrados")}
+            >
+              Más puntos
+              <span aria-hidden="true">+</span>
+            </button>
+          </div>
         </section>
-
-        {error && (
-          <p role="alert" className="visual-data-message visual-data-message--error">
-            {error}
-          </p>
-        )}
-
-        {auth?.user && !cargando && !error && puntos.length > 0 && (
-          <section className="puntos-list">
-            <h2>Administrar puntos</h2>
-            {puntos.map((punto) => (
-              <article className="punto-card" key={punto.id}>
-                <div className="punto-card__heading">
-                  <h3>{punto.nombre_lugar}</h3>
-                  <span
-                    className={`punto-card__status ${
-                      punto.estado_punto === "activo" ? "is-active" : "is-inactive"
-                    }`}
-                  >
-                    {punto.estado_punto || "Sin estado"}
-                  </span>
-                </div>
-                <p><strong>Zona:</strong> {punto.zona?.nombre || "Sin zona asignada"}</p>
-                <p><strong>Dirección:</strong> {punto.direccion}</p>
-                <p><strong>Horario:</strong> {punto.horario_atencion}</p>
-                {punto.telefono && <p><strong>Teléfono:</strong> {punto.telefono}</p>}
-                {auth?.user && (
-                  <div className="punto-form__actions">
-                    <button type="button" onClick={() => editarPunto(punto)}>
-                      Editar
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => eliminarPunto(punto.id)}
-                      disabled={eliminandoId === punto.id}
-                    >
-                      {eliminandoId === punto.id ? "Eliminando..." : "Eliminar"}
-                    </button>
-                  </div>
-                )}
-              </article>
-            ))}
-          </section>
-        )}
       </div>
     </div>
   );
