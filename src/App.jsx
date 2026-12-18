@@ -4,6 +4,10 @@ import { getCurrentUser, signIn, signOut } from "./api/auth";
 import Layout from "./layouts/Layout";
 import Home from "./pages/Home";
 import PuntosRecoleccion from "./pages/Puntosrecoleccion";
+// Vista publica independiente para que cualquier usuario pueda sugerir un punto.
+import RegistrarPunto from "./pages/RegistrarPunto";
+// Página independiente que lista y filtra los puntos registrados por la comunidad.
+import PuntosRegistrados from "./pages/PuntosRegistrados";
 import Emprendimientos from "./pages/Emprendimientos";
 import Manualidades from "./pages/Manualidades";
 import Noticias from "./pages/Noticias";
@@ -75,6 +79,8 @@ function App() {
         <Route element={<Layout auth={auth} />}>
           <Route path="/" element={<Home />} />
           <Route path="/puntos" element={<PuntosRecoleccion auth={auth} />} />
+          <Route path="/puntos/registrar" element={<RegistrarPunto auth={auth} />} />
+          <Route path="/puntos/registrados" element={<PuntosRegistrados />} />
           <Route path="/emprendimientos" element={<Emprendimientos />} />
           <Route path="/manualidades" element={<Manualidades />} />
           <Route path="/tienda" element={<Tienda />} />

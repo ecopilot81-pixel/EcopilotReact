@@ -1301,7 +1301,159 @@ h6 {
 }
 
 .mapa-section__heading h2 {
+  /* Define el aspecto del titulo que ahora muestra "Mapa centrado". */
   margin: 0;
+}
+
+.mapa-section__actions {
+  /* Ubica los controles secundarios inmediatamente debajo del mapa. */
+  display: flex;
+  justify-content: flex-start;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.puntos-search {
+  /* Permite que el buscador se adapte junto a los botones inferiores del mapa. */
+  display: grid;
+  gap: 0.45rem;
+  min-width: min(480px, 100%);
+  flex: 1;
+}
+
+.puntos-search__label {
+  color: #d7f5df;
+  font-weight: 700;
+}
+
+.puntos-search__controls {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.puntos-search input {
+  flex: 1;
+  min-width: 180px;
+  min-height: 2.7rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid rgba(165, 214, 177, 0.3);
+  border-radius: 0.75rem;
+  background: #101b14;
+  color: #eaf5ed;
+}
+
+.puntos-filter-result {
+  margin: 0 0 1rem;
+  color: #c3d1c7;
+}
+
+.puntos-registrados {
+  /* Contiene el buscador y el listado dentro del panel ampliable. */
+  margin-top: 1.5rem;
+  padding: 1.25rem;
+  border: 1px solid rgba(114, 213, 143, 0.24);
+  border-radius: 1rem;
+  background: rgba(16, 45, 29, 0.72);
+}
+
+.puntos-registrados > h3 {
+  margin: 0 0 1rem;
+  color: #d7f5df;
+  font-size: 1.2rem;
+}
+
+.mas-puntos {
+  /* Separa el listado adicional sin alterar las tarjetas oficiales. */
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.mas-puntos__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+@media (max-width: 620px) {
+  .puntos-search,
+  .puntos-search__controls {
+    width: 100%;
+  }
+
+  .puntos-search__controls {
+    flex-direction: column;
+  }
+}
+
+/* Presenta el registro publico como una tarjeta amplia y sencilla. */
+.registro-punto-container {
+  max-width: 980px;
+}
+
+.registro-punto-card {
+  padding: 1.5rem;
+  border: 1px solid rgba(114, 213, 143, 0.24);
+  border-radius: 1rem;
+  background: linear-gradient(145deg, #194b2d, #102d1d);
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.22);
+}
+
+.registro-punto-card h2 {
+  margin: 0 0 0.5rem;
+  color: #d7f5df;
+}
+
+.registro-punto-help {
+  margin: 0 0 1.25rem;
+  color: #b9cabf;
+  line-height: 1.5;
+}
+
+.registro-punto-form label span {
+  color: #b9cabf;
+  font-size: 0.9rem;
+}
+
+.registro-punto-location {
+  display: flex;
+  align-items: end;
+}
+
+.registro-punto-message {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.registro-punto-actions {
+  grid-column: 1 / -1;
+  align-items: center;
+  margin-top: 0;
+}
+
+.registro-punto-actions button {
+  background: #45b96b;
+  color: #07100a;
+  font-weight: 700;
+}
+
+.registro-punto-link {
+  color: #d7f5df;
+  text-decoration: underline;
+  text-underline-offset: 0.2rem;
+}
+
+/* Presenta las acciones de puntos registrados como botones claramente identificables. */
+.puntos-action-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.7rem;
+  text-align: center;
+  text-decoration: none;
 }
 
 /* El mapa incrustado ocupa el panel completo. */
@@ -1508,6 +1660,17 @@ h6 {
   transform: translateY(-4px);
   border-color: rgba(165, 214, 177, 0.48);
   box-shadow: 0 18px 34px rgba(0, 0, 0, 0.28);
+}
+
+/* Muestra una fotografia real de cada punto oficial, sin alterar su proporción. */
+.punto-card__image {
+  display: block;
+  width: 100%;
+  height: 190px;
+  margin-bottom: 1rem;
+  border-radius: 0.75rem;
+  object-fit: cover;
+  background: #101b14;
 }
 
 .punto-card__heading {
